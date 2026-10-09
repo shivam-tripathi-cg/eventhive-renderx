@@ -113,7 +113,8 @@ export const PassClaimModal: React.FC<PassClaimModalProps> = ({
                   type="text"
                   required
                   value={studentName}
-                  onChange={(e) => setStudentName(e.target.value)}
+                  readOnly
+                  title="Pass is issued to your verified account name"
                   className="w-full px-3 py-2 text-sm border border-[#e8e5dc] rounded-lg focus:border-[#b8860b] outline-none"
                 />
               </div>
@@ -124,9 +125,8 @@ export const PassClaimModal: React.FC<PassClaimModalProps> = ({
                 </label>
                 <input
                   type="text"
-                  required
-                  value={rollNumber}
-                  onChange={(e) => setRollNumber(e.target.value)}
+                  value={rollNumber || 'Not provided'}
+                  readOnly
                   className="w-full px-3 py-2 text-sm border border-[#e8e5dc] rounded-lg focus:border-[#b8860b] outline-none font-mono"
                 />
               </div>
@@ -160,37 +160,11 @@ export const PassClaimModal: React.FC<PassClaimModalProps> = ({
               </div>
             </div>
 
-            {/* Optional Guest Toggle */}
-            <div className="p-3 bg-[#f6f4ee] rounded-xl border border-[#e8e5dc]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold text-[#111116] block">
-                    Accompanying Guest Pass (+1)
-                  </span>
-                  <span className="text-[11px] text-[#62626e]">
-                    Allowed under Swaminarayan University enrollment policy
-                  </span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={includeGuest}
-                  onChange={(e) => setIncludeGuest(e.target.checked)}
-                  className="w-4 h-4 accent-[#b8860b] cursor-pointer"
-                />
+            {bookError && (
+              <div role="alert" className="p-3 rounded-xl border border-red-200 bg-red-50 text-xs font-semibold text-red-700">
+                {bookError}
               </div>
-
-              {includeGuest && (
-                <div className="mt-3 pt-3 border-t border-[#e8e5dc]">
-                  <input
-                    type="text"
-                    placeholder="Guest Full Name (for gate RFID printing)"
-                    value={guestName}
-                    onChange={(e) => setGuestName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-[#e8e5dc] rounded-lg bg-white outline-none focus:border-[#b8860b]"
-                  />
-                </div>
-              )}
-            </div>
+            )}
 
             {/* Security Guarantee */}
             <div className="flex items-center gap-2 text-[11px] text-[#15803d]">
@@ -209,10 +183,11 @@ export const PassClaimModal: React.FC<PassClaimModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="bg-gold-gradient text-white px-6 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg shadow-gold-glow hover:opacity-95 transition-all flex items-center gap-2"
+                disabled={submitting}
+                className="disabled:opacity-60 bg-gold-gradient text-white px-6 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg shadow-gold-glow hover:opacity-95 transition-all flex items-center gap-2"
               >
                 <Sparkles className="w-4 h-4" />
-                Claim Pass (Free)
+                {submitting ? 'Booking…' : 'Claim Pass (Free)'}
               </button>
             </div>
           </form>

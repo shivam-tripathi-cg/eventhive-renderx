@@ -65,15 +65,6 @@ export interface DetailedEventItem extends EventItem {
   status?: 'active' | 'draft' | 'archived';
 }
 
-const STORAGE_KEYS = {
-  EVENTS: 'eventhive_db_events',
-  ATTENDEES: 'eventhive_db_attendees',
-  ACTIVITY_LOGS: 'eventhive_db_activity_logs',
-  FEEDBACK: 'eventhive_db_feedback',
-  USERS: 'eventhive_db_registered_accounts',
-  CURRENT_USER: 'eventhive_user_profile',
-};
-
 // Initial Detailed Events with Thanganat-level comprehensive metadata
 export const INITIAL_DETAILED_EVENTS: DetailedEventItem[] = CAMPUS_EVENTS.map((evt) => {
   if (evt.id === 'thanganat-5') {
@@ -168,3 +159,182 @@ export const INITIAL_DETAILED_EVENTS: DetailedEventItem[] = CAMPUS_EVENTS.map((e
 });
 
 // Initial Attendees Seeded Data
+// ---------------------------------------------------------------------------
+// Cloud-backed store. Views keep their original synchronous read API
+// (getEvents/getAttendees/...) served from an in-memory cache that is
+// refreshed from Lovable Cloud; writes go to the database and re-sync.
+// ---------------------------------------------------------------------------
+
+type Row = { id: string; data: any; is_free: boolean; ticket_price: number; capacity: number; status: string };
+
+const cache = {
+  events: [] as DetailedEventItem[],
+  attendees: [] as AttendeeRecord[],
+  feedback: [] as EventFeedbackRecord[],
+  logs: [] as UserActivityLog[],
+  eventsLoaded: false,
+};
+
+const emit = (name: string) => {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(name));
+};
+
+export const rowToEvent = (r: Row, bookedCounts?: Record<string, number>): DetailedEventItem => ({
+  ...(r.data || {}),
+  id: r.id,
+  isFree: r.is_free && r.ticket_price === 0,
+  ticketPrice: r.ticket_price,
+  status: r.status as DetailedEventItem['status'],
+  capacity: r.capacity,
+  attendees: (r.data?.attendees ?? 0) + (bookedCounts?.[r.id] ?? 0),
+});
+
+const relTime = (iso: string) => {
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return 'Just now';
+  if (diff < 3600) return `${Math.floor(diff / 60)} mins ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} hrs ago`;
+  return new Date(iso).toLocaleDateString();
+};
+
+export class DatabaseService {
+  static hasLoadedEvents() {
+    return cache.eventsLoaded;
+  }
+
+  static async refreshEvents(): Promise<void> {
+    const { data, error } = await supabase.from('events').select('id,data,is_free,ticket_price,capacity,status').order('sort_order').order('created_at', { ascending: false });
+    if (error) {
+      console.error('Failed to load events', error.message);
+      return;
+    }
+    cache.events = (data as Row[]).map((r) => rowToEvent(r));
+    cache.eventsLoaded = true;
+    emit('eventhive_db_updated');
+  }
+
+  // Events
+  static getEvents(): DetailedEventItem[] {
+    return cache.events.filter((e) => e.status === 'active' || !e.status);
+  }
+  static getAllEventsForAdmin(): DetailedEventItem[] {
+    return cache.events;
+  }
+  static getEventById(id: string): DetailedEventItem | undefined {
+    return cache.events.find((e) => e.id === id);
+  }
+
+  private static toRow(e: DetailedEventItem) {
+    const { id, isFree, ticketPrice, status, ...rest } = e as any;
+    const price = isFree ? 0 : Math.max(0, Number(ticketPrice) || 0);
+    return { id, data: { ...rest, isFree: price === 0, ticketPrice: price }, is_free: price === 0, ticket_price: price, status: status || 'active' };
+  }
+
+  static async addEvent(newEvent: DetailedEventItem): Promise<string | null> {
+    const { error } = await supabase.from('events').insert({ ...this.toRow(newEvent), sort_order: -1 });
+    await this.refreshEvents();
+    return error?.message ?? null;
+  }
+  static async updateEvent(eventId: string, updatedFields: Partial<DetailedEventItem>): Promise<string | null> {
+    const current = cache.events.find((e) => e.id === eventId);
+    if (!current) return 'Event not found';
+    const row = this.toRow({ ...current, ...updatedFields, id: eventId });
+    const { error } = await supabase.from('events').update({ data: row.data, is_free: row.is_free, ticket_price: row.ticket_price, status: row.status }).eq('id', eventId);
+    await this.refreshEvents();
+    return error?.message ?? null;
+  }
+  static async deleteEvent(eventId: string): Promise<string | null> {
+    const { error } = await supabase.from('events').delete().eq('id', eventId);
+    await this.refreshEvents();
+    return error?.message ?? null;
+  }
+
+  // Attendees (admin view of bookings)
+  static async refreshAttendees(): Promise<void> {
+    const { data, error } = await supabase.from('bookings').select('*').order('created_at', { ascending: false });
+    if (error) return;
+    cache.attendees = (data || []).map((b: any) => ({
+      id: b.id,
+      passId: b.pass_id,
+      eventId: b.event_id,
+      eventTitle: b.pass?.eventTitle || '',
+      studentName: b.holder_name,
+      studentRoll: b.holder_roll || '',
+      studentCourse: b.holder_course || '',
+      studentEmail: b.holder_email || '',
+      studentPhone: b.holder_phone || '',
+      studentAvatar: '',
+      passType: b.pass?.passType || 'General Admission',
+      bookingDate: new Date(b.created_at).toISOString().replace('T', ' ').slice(0, 16),
+      isCheckedIn: b.is_checked_in,
+      checkedInAt: b.checked_in_at ? new Date(b.checked_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : undefined,
+      seatZone: b.pass?.seatZone || 'General Zone',
+      gateInfo: b.pass?.gateInfo || '',
+      pricePaid: 0,
+      paymentMethod: 'Free Pass',
+    }));
+    emit('eventhive_attendees_updated');
+  }
+  static getAttendees(): AttendeeRecord[] {
+    return cache.attendees;
+  }
+  static async toggleCheckIn(attendeeId: string, customStatus?: boolean): Promise<AttendeeRecord | null> {
+    const att = cache.attendees.find((a) => a.id === attendeeId || a.passId === attendeeId);
+    if (!att) return null;
+    const next = customStatus ?? !att.isCheckedIn;
+    const { error } = await supabase.from('bookings').update({ is_checked_in: next, checked_in_at: next ? new Date().toISOString() : null }).eq('id', att.id);
+    if (error) return null;
+    await this.refreshAttendees();
+    return cache.attendees.find((a) => a.id === att.id) ?? null;
+  }
+
+  // Activity logs (current user, or all for admin)
+  static async refreshActivityLogs(userId?: string): Promise<void> {
+    let q = supabase.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(50);
+    if (userId) q = q.eq('user_id', userId);
+    const { data } = await q;
+    cache.logs = (data || []).map((l: any) => ({
+      id: l.id, userId: l.user_id, type: l.type, title: l.title, description: l.description,
+      timestamp: relTime(l.created_at), eventId: l.event_id ?? undefined, passId: l.pass_id ?? undefined,
+    }));
+    emit('eventhive_activity_updated');
+  }
+  static getActivityLogs(_userId?: string): UserActivityLog[] {
+    return cache.logs;
+  }
+  static async logActivity(log: Omit<UserActivityLog, 'id' | 'userId' | 'timestamp'> & { userId?: string; timestamp?: string }): Promise<void> {
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    await supabase.from('activity_logs').insert({
+      user_id: u.user.id, type: log.type, title: log.title, description: log.description,
+      event_id: log.eventId ?? null, pass_id: log.passId ?? null,
+    });
+    await this.refreshActivityLogs(u.user.id);
+  }
+
+  // Feedback
+  static async refreshFeedback(): Promise<void> {
+    const { data } = await supabase.from('feedback').select('*').order('created_at', { ascending: false });
+    cache.feedback = (data || []).map((f: any) => ({
+      id: f.id, eventId: f.event_id || '', eventTitle: f.event_title || '', studentName: f.student_name || '',
+      studentRoll: f.student_roll || '', rating: f.rating, category: f.category, message: f.message,
+      createdAt: String(f.created_at).split('T')[0],
+    }));
+    emit('eventhive_feedback_updated');
+  }
+  static getFeedback(): EventFeedbackRecord[] {
+    return cache.feedback;
+  }
+  static async addFeedback(fb: Omit<EventFeedbackRecord, 'id' | 'createdAt'>): Promise<string | null> {
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return 'Please sign in to send feedback.';
+    const { error } = await supabase.from('feedback').insert({
+      user_id: u.user.id, event_id: fb.eventId || null, event_title: fb.eventTitle, student_name: fb.studentName,
+      student_roll: fb.studentRoll, rating: fb.rating, category: fb.category, message: fb.message.slice(0, 2000),
+    });
+    if (!error) await this.refreshFeedback();
+    return error?.message ?? null;
+  }
+}
+
+export const FALLBACK_EVENT_IDS = CAMPUS_EVENTS.map((e) => e.id);

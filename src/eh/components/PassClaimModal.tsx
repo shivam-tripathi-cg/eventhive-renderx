@@ -10,6 +10,7 @@ interface PassClaimModalProps {
   onClose: () => void;
   event: EventItem | null;
   onPassClaimed: (pass: PassItem) => void;
+  onBook: (eventId: string, tier: string) => Promise<{ pass?: PassItem; error?: string }>;
   onViewPasses: () => void;
   userProfile?: UserProfile;
 }
@@ -19,95 +20,49 @@ export const PassClaimModal: React.FC<PassClaimModalProps> = ({
   onClose,
   event,
   onPassClaimed,
+  onBook,
   onViewPasses,
   userProfile,
 }) => {
-  const [studentName, setStudentName] = useState(userProfile?.name || 'Shivam Tripathi');
-  const [rollNumber, setRollNumber] = useState(userProfile?.rollNumber || 'SU202204192');
+  const [studentName, setStudentName] = useState(userProfile?.name || '');
+  const [rollNumber, setRollNumber] = useState(userProfile?.rollNumber || '');
   const [tier, setTier] = useState('Student VIP Entry');
   const [includeGuest, setIncludeGuest] = useState(false);
   const [guestName, setGuestName] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [generatedPass, setGeneratedPass] = useState<PassItem | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [bookError, setBookError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
-      setStudentName(userProfile?.name || 'Shivam Tripathi');
-      setRollNumber(userProfile?.rollNumber || 'SU202204192');
+      setStudentName(userProfile?.name || '');
+      setRollNumber(userProfile?.rollNumber || '');
     }
   }, [isOpen, userProfile]);
 
   if (!isOpen || !event) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const randomCode = Math.floor(10000 + Math.random() * 90000);
-    const passPrefix = event.id.slice(0, 5).toUpperCase();
-    const newPassId = `SU-${passPrefix}-${randomCode}`;
-    const safeName = studentName.trim() || 'Shivam Tripathi';
-    const safeRoll = rollNumber.trim() || 'SU202204192';
-    const passPayload = `https://eventhive.in/verify?passId=${newPassId}&student=${encodeURIComponent(safeName)}&roll=${encodeURIComponent(safeRoll)}&event=${encodeURIComponent(event.title)}&status=VALID`;
-
-    const newPass: PassItem = {
-      id: `pass-${Date.now()}`,
-      passId: newPassId,
-      eventTitle: event.title.split('—')[0].trim(),
-      eventSubtitle: event.title.split('—')[1]?.trim() || event.categoryLabel,
-      category: event.categoryLabel,
-      dateStr: event.dateStr,
-      timeStr: event.time,
-      venue: event.venue,
-      gateInfo: `${tier} • Ground Gate ${Math.floor(1 + Math.random() * 4)}`,
-      turnstileInfo: `Lane ${String.fromCharCode(65 + Math.floor(Math.random() * 4))} • Turnstile 0${Math.floor(1 + Math.random() * 8)}`,
-      status: 'active',
-      badge: 'Active • Verified Entry',
-      passType: tier,
-      qrCodeSeed: passPayload,
-      studentName: safeName,
-      studentRoll: safeRoll,
-      studentCourse: userProfile?.course || 'B.Tech CSE (Computer Science & Engineering)',
-    };
-
-    // Save attendee to central database
-    DatabaseService.addAttendee({
-      id: `att-${Date.now()}`,
-      passId: newPassId,
-      eventId: event.id,
-      eventTitle: event.title,
-      studentName: safeName,
-      studentRoll: safeRoll,
-      studentCourse: userProfile?.course || 'B.Tech CSE (Computer Science & Engineering)',
-      studentEmail: userProfile?.email || `${safeRoll.toLowerCase()}@swaminarayanuniversity.ac.in`,
-      studentPhone: userProfile?.contactNumber || '+91 98250 14920',
-      studentAvatar: userProfile?.avatar || '',
-      passType: tier,
-      bookingDate: new Date().toISOString().replace('T', ' ').slice(0, 16),
-      isCheckedIn: false,
-      seatZone: 'Zone A • Circle 01',
-      gateInfo: newPass.gateInfo,
-      pricePaid: 0,
-      paymentMethod: 'Student Free Pass',
-    });
-
-    // Log user activity
-    DatabaseService.logActivity({
-      userId: safeRoll,
-      type: 'pass_claimed',
-      title: `Pass Claimed — ${event.title}`,
-      description: `Issued ${tier} (${newPassId}) for ${safeName}.`,
-      timestamp: 'Just now',
-      eventId: event.id,
-      passId: newPassId,
-    });
-
-    onPassClaimed(newPass);
-    setGeneratedPass(newPass);
+    if (submitting) return;
+    setSubmitting(true);
+    setBookError(null);
+    const res = await onBook(event.id, tier);
+    setSubmitting(false);
+    if (res.error || !res.pass) {
+      setBookError(res.error || 'Booking failed.');
+      return;
+    }
+    onPassClaimed(res.pass);
+    setGeneratedPass(res.pass);
     setIsSuccess(true);
   };
 
   const handleClose = () => {
     setIsSuccess(false);
     setGeneratedPass(null);
+    setBookError(null);
     onClose();
   };
 

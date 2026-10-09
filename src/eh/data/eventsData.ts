@@ -15,6 +15,7 @@ export interface EventItem {
   gradient: string;
   iconName: string;
   bannerImage?: string;
+  capacity?: number;
 }
 
 export interface PassItem {

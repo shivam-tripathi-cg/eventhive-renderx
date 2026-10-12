@@ -409,7 +409,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
               <div className="relative">
                 <input
                   type="password"
-                  placeholder="Enter Passcode (trident1593)"
+                  placeholder="Enter Admin Passcode"
                   value={enteredPin}
                   onChange={(e) => setEnteredPin(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border border-[#e8e5dc] text-sm focus:border-[#b8860b] outline-none font-mono"
@@ -436,7 +436,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
 
           <div className="pt-2 border-t border-[#f4f3ef] text-center">
             <p className="text-[11px] text-[#888894]">
-              Authorized Admin Credential: <code className="bg-[#f4f3ef] px-2 py-0.5 rounded font-mono text-[#b8860b] font-bold">trident1593</code>
+              Passcode is verified on the server. Signed-in account required.
             </p>
           </div>
         </div>
@@ -547,9 +547,15 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
             </div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-[10px] font-bold text-[#15803d] border border-emerald-200">
               <Check className="w-3.5 h-3.5" />
-              Active Passkey: trident1593
+              Admin Role Active
             </span>
           </div>
+
+          <form onSubmit={handleChangePasscode} className="flex flex-wrap items-end gap-2 text-xs">
+            <input type="password" required value={pcCurrent} onChange={(e) => setPcCurrent(e.target.value)} placeholder="Current passcode" className="px-3 py-2 border border-[#e8e5dc] rounded-lg outline-none focus:border-[#b8860b]" />
+            <input type="password" required minLength={8} value={pcNew} onChange={(e) => setPcNew(e.target.value)} placeholder="New passcode (8+ chars)" className="px-3 py-2 border border-[#e8e5dc] rounded-lg outline-none focus:border-[#b8860b]" />
+            <button type="submit" className="bg-[#111116] text-white px-4 py-2 rounded-lg font-bold">Change Admin Passcode</button>
+          </form>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div className="p-3.5 rounded-2xl bg-[#fbfbf9] border border-[#e8e5dc] space-y-1.5">

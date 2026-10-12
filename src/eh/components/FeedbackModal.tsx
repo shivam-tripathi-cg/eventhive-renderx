@@ -29,26 +29,19 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     e.preventDefault();
     onSubmitFeedback({ rating, category, comment });
 
-    const activeRoll = userRoll || 'SU202204192';
-
-    // Save to database
-    DatabaseService.addFeedback({
-      eventId: 'campus-general',
+    void DatabaseService.addFeedback({
+      eventId: '',
       eventTitle: 'Campus Gathering & Logistics',
-      studentName: userName || 'Shivam Tripathi',
-      studentRoll: activeRoll,
+      studentName: userName || '',
+      studentRoll: userRoll || '',
       rating,
       category,
       message: comment.trim() || 'Great campus event experience!',
     });
-
-    // Log user activity
-    DatabaseService.logActivity({
-      userId: activeRoll,
+    void DatabaseService.logActivity({
       type: 'feedback_submitted',
       title: 'Feedback Submitted',
       description: `Rated ${rating} Stars for ${category}.`,
-      timestamp: 'Just now',
     });
 
     setIsSubmitted(true);

@@ -627,7 +627,7 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
               <button
                 onClick={() => onOpenClaimModal(activeEvent)}
                 disabled={!isFreeEvent || spotsLeft <= 0}
-                className="w-full bg-[#111116] text-white py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-[#22222c] transition-all flex items-center justify-center gap-2"
+                className="disabled:opacity-50 disabled:cursor-not-allowed w-full bg-[#111116] text-white py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-[#22222c] transition-all flex items-center justify-center gap-2"
               >
                 <Ticket className="w-4 h-4" />
                 {isFreeEvent ? (spotsLeft > 0 ? 'Claim Free University Pass' : 'Fully Booked') : 'Free Pass Not Available'}

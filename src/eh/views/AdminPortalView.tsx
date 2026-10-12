@@ -6,6 +6,7 @@ import {
   Key, ArrowRight, RefreshCw, Check, Star, Filter, 
   Layers, Clock, MapPin, AlertCircle, ExternalLink 
 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 import { DetailedEventItem, AttendeeRecord, EventFeedbackRecord, DatabaseService } from '../data/dbStore';
 import { AVAILABLE_COURSES, UserProfile } from '../data/eventsData';
 import { ScanableQrCode } from '../components/ScanableQrCode';
@@ -14,17 +15,18 @@ interface AdminPortalViewProps {
   userProfile: UserProfile;
   onNavigate: (view: 'home' | 'explore' | 'details' | 'passes' | 'profile' | 'wishlist' | 'admin') => void;
   onSelectEventForPreview?: (event: DetailedEventItem) => void;
+  onAdminGranted?: () => Promise<void>;
 }
 
 export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   userProfile,
   onNavigate,
   onSelectEventForPreview,
+  onAdminGranted,
 }) => {
   // Security PIN gate
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
-    return userProfile.role === 'admin' || localStorage.getItem('eventhive_admin_unlocked') === 'true';
-  });
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(userProfile.role === 'admin');
+  useEffect(() => { setIsUnlocked(userProfile.role === 'admin'); }, [userProfile.role]);
   const [enteredPin, setEnteredPin] = useState('');
   const [pinError, setPinError] = useState('');
 
@@ -92,13 +94,18 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   const [scanStatus, setScanStatus] = useState<'idle' | 'found' | 'notFound'>('idle');
 
   const loadData = () => {
-    setEvents(DatabaseService.getEvents());
+    setEvents(DatabaseService.getAllEventsForAdmin());
     setAttendees(DatabaseService.getAttendees());
     setFeedbackList(DatabaseService.getFeedback());
   };
 
   useEffect(() => {
     loadData();
+    if (userProfile.role === 'admin') {
+      void DatabaseService.refreshEvents();
+      void DatabaseService.refreshAttendees();
+      void DatabaseService.refreshFeedback();
+    }
 
     const handleDataUpdate = () => loadData();
     window.addEventListener('eventhive_db_updated', handleDataUpdate);
@@ -117,22 +124,37 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  const handleUnlock = (e: React.FormEvent) => {
+  const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (enteredPin.trim() === 'trident1593') {
-      setIsUnlocked(true);
-      localStorage.setItem('eventhive_admin_unlocked', 'true');
-      setPinError('');
-      showToast('Admin Portal Unlocked successfully!');
-    } else {
-      setPinError('Invalid Admin Passcode! The only authorized credential is: trident1593');
+    if (!userProfile.isLoggedIn) {
+      setPinError('Sign in with your account first, then enter the admin passcode.');
+      return;
     }
+    const { data, error } = await supabase.rpc('claim_admin', { _passcode: enteredPin.trim() });
+    if (error || !data) {
+      setPinError('Invalid admin passcode.');
+      return;
+    }
+    setPinError('');
+    setEnteredPin('');
+    await onAdminGranted?.();
+    setIsUnlocked(true);
+    showToast('Admin Portal Unlocked successfully!');
   };
 
   const handleLock = () => {
-    setIsUnlocked(false);
-    localStorage.removeItem('eventhive_admin_unlocked');
-    showToast('Admin Portal Locked.');
+    onNavigate('home');
+  };
+
+  const [pcCurrent, setPcCurrent] = useState('');
+  const [pcNew, setPcNew] = useState('');
+  const handleChangePasscode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { data, error } = await supabase.rpc('change_admin_passcode', { _current: pcCurrent, _new: pcNew });
+    if (error) { showToast(error.message.includes('SHORT') ? 'New passcode must be at least 8 characters.' : 'Could not change passcode.'); return; }
+    if (!data) { showToast('Current passcode is incorrect.'); return; }
+    setPcCurrent(''); setPcNew('');
+    showToast('Admin passcode updated.');
   };
 
   // Open Event Creator / Editor
@@ -190,7 +212,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     setIsEventModalOpen(true);
   };
 
-  const handleSaveEvent = (e: React.FormEvent) => {
+  const handleSaveEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formTitle.trim() || !formVenue.trim()) {
       showToast('Please provide event title and venue.');
@@ -232,21 +254,18 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
       bannerImage: formBannerImage.trim(),
     };
 
-    if (editingEventId) {
-      DatabaseService.updateEvent(editingEventId, updatedEvent);
-      showToast(`Event "${formTitle}" updated successfully!`);
-    } else {
-      DatabaseService.addEvent(updatedEvent);
-      showToast(`New Event "${formTitle}" published!`);
-    }
+    const err = editingEventId
+      ? await DatabaseService.updateEvent(editingEventId, updatedEvent)
+      : await DatabaseService.addEvent(updatedEvent);
+    if (err) { showToast(`Save failed: ${err}`); return; }
+    showToast(editingEventId ? `Event "${formTitle}" updated successfully!` : `New Event "${formTitle}" published!`);
 
     setIsEventModalOpen(false);
   };
 
   const handleDeleteEvent = (id: string, title: string) => {
     if (confirm(`Are you sure you want to delete "${title}"?`)) {
-      DatabaseService.deleteEvent(id);
-      showToast(`Event "${title}" removed.`);
+      void DatabaseService.deleteEvent(id).then((err) => showToast(err ? `Delete failed: ${err}` : `Event "${title}" removed.`));
     }
   };
 
@@ -309,39 +328,15 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
       return;
     }
 
-    const selectedEvt = events.find((e) => e.id === issueEventId) || events[0];
-    const randomCode = Math.floor(10000 + Math.random() * 90000);
-    const passPrefix = selectedEvt.id.slice(0, 5).toUpperCase();
-    const newPassId = `SU-${passPrefix}-${randomCode}`;
-
-    const newAttendee: AttendeeRecord = {
-      id: `att-${Date.now()}`,
-      passId: newPassId,
-      eventId: selectedEvt.id,
-      eventTitle: selectedEvt.title,
-      studentName: issueStudentName.trim(),
-      studentRoll: issueStudentRoll.trim(),
-      studentCourse: issueStudentCourse,
-      studentEmail: issueStudentEmail.trim() || `${issueStudentRoll.toLowerCase()}@swaminarayanuniversity.ac.in`,
-      studentPhone: issueStudentPhone.trim() || '+91 98000 00000',
-      studentAvatar: '',
-      passType: issuePassTier,
-      bookingDate: new Date().toISOString().replace('T', ' ').slice(0, 16),
-      isCheckedIn: false,
-      seatZone: 'VIP Pavilion • Row 1',
-      gateInfo: 'Gate 02 • FastPass Entry',
-      pricePaid: 0,
-      paymentMethod: 'Admin Complimentary Free Pass',
-    };
-
-    DatabaseService.addAttendee(newAttendee);
-    showToast(`Free Pass ${newPassId} issued to ${issueStudentName}!`);
+    showToast('Passes are issued to verified accounts only. Ask the attendee to sign up and claim the free pass.');
     setIsIssuePassModalOpen(false);
   };
 
   // Check-In Toggle
-  const handleToggleAttendeeCheckIn = (attendeeId: string) => {
-    const updated = DatabaseService.toggleCheckIn(attendeeId);
+  const handleToggleAttendeeCheckIn = async (attendeeId: string) => {
+    const updated = await DatabaseService.toggleCheckIn(attendeeId);
+    if (updated && scanResult?.id === updated.id) setScanResult(updated);
+    if (!updated) showToast('Check-in update failed.');
     if (updated) {
       showToast(`Pass ${updated.passId} marked as ${updated.isCheckedIn ? 'Checked-In (Verified)' : 'Pending Entry'}`);
     }

@@ -43,6 +43,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   }, [userProfile]);
 
   useEffect(() => {
+    void DatabaseService.refreshActivityLogs();
     const logs = DatabaseService.getActivityLogs(userProfile.rollNumber);
     setActivityLogs(logs);
 

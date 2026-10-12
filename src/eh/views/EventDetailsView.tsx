@@ -4,6 +4,7 @@ import {
   Share2, ArrowLeft, Star, CheckCircle, Play, Sparkles, AlertCircle, 
   Coffee, Droplet, PlusCircle, Lock, Search, Car, ExternalLink, HelpCircle
 } from 'lucide-react';
+import { DatabaseService } from '../data/dbStore';
 import { EventItem, UserProfile } from '../data/eventsData';
 
 interface EventDetailsViewProps {
@@ -42,6 +43,11 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
 
   const activeEvent = event || mockEvent;
   const isBookmarked = wishlistIds.includes(activeEvent.id);
+  const detailed = activeEvent as EventItem & { isFree?: boolean; ticketPrice?: number };
+  const isFreeEvent = detailed.isFree !== false && !(detailed.ticketPrice && detailed.ticketPrice > 0);
+  const capacity = activeEvent.capacity ?? Math.max(activeEvent.attendees + 500, 500);
+  const spotsLeft = Math.max(0, capacity - activeEvent.attendees);
+  const bookedPct = Math.min(100, Math.round((activeEvent.attendees / capacity) * 100));
   const [activeSection, setActiveSection] = useState('about');
   const [starRating, setStarRating] = useState(5);
   const [feedbackText, setFeedbackText] = useState('');
@@ -51,6 +57,8 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
 
   const handleFeedbackSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!userProfile?.isLoggedIn) { onNavigate('login'); return; }
+    void DatabaseService.addFeedback({ eventId: activeEvent.id, eventTitle: activeEvent.title, studentName: userProfile.name, studentRoll: userProfile.rollNumber, rating: starRating, category: 'Event Review', message: feedbackText.trim() || 'Rated this event' });
     setFeedbackSubmitted(true);
     setTimeout(() => {
       setFeedbackText('');
@@ -590,13 +598,13 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
               </span>
               <span className="font-bold text-[#15803d] flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-[#15803d] animate-pulse"></span>
-                780 Spots Left
+                {spotsLeft > 0 ? `${spotsLeft} Spots Left` : 'Sold Out'}
               </span>
             </div>
 
             <div>
               <div className="font-serif text-3xl font-bold text-[#b8860b] flex items-baseline gap-1.5">
-                FREE <span className="text-xs font-sans text-[#62626e] font-normal">/ for Swaminarayan Univ Students</span>
+                {isFreeEvent ? 'FREE' : `₹${activeEvent.ticketPrice}`} <span className="text-xs font-sans text-[#62626e] font-normal">/ for Swaminarayan Univ Students</span>
               </div>
               <p className="text-xs text-[#62626e] mt-1">
                 Includes gate pass, refreshments, and eligibility for all trophies.
@@ -607,30 +615,29 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
             <div className="space-y-1.5">
               <div className="flex justify-between text-[11px] font-semibold text-[#111116]">
                 <span>Ground Capacity Booked</span>
-                <span className="tabular-nums font-bold">78%</span>
+                <span className="tabular-nums font-bold">{bookedPct}%</span>
               </div>
               <div className="w-full bg-[#f4f3ef] h-2 rounded-full overflow-hidden">
-                <div className="bg-gold-gradient h-full rounded-full w-[78%]"></div>
+                <div className="bg-gold-gradient h-full rounded-full" style={{ width: `${bookedPct}%` }}></div>
               </div>
             </div>
 
             {/* Dual Pass Options: Free Student Pass & VIP UPI QR Pass */}
             <div className="space-y-2.5">
               <button
-                onClick={() => onOpenClaimModal(mockEvent)}
-                className="w-full bg-[#111116] text-white py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-[#22222c] transition-all flex items-center justify-center gap-2"
+                onClick={() => onOpenClaimModal(activeEvent)}
+                disabled={!isFreeEvent || spotsLeft <= 0}
+                className="disabled:opacity-50 disabled:cursor-not-allowed w-full bg-[#111116] text-white py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-[#22222c] transition-all flex items-center justify-center gap-2"
               >
                 <Ticket className="w-4 h-4" />
-                Claim Free University Pass
+                {isFreeEvent ? (spotsLeft > 0 ? 'Claim Free University Pass' : 'Fully Booked') : 'Free Pass Not Available'}
               </button>
 
-              <button
-                onClick={() => onOpenUpiPayment ? onOpenUpiPayment(mockEvent) : onOpenClaimModal(mockEvent)}
-                className="w-full bg-gold-gradient text-white py-3.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider shadow-gold-glow hover:opacity-95 transition-all flex items-center justify-center gap-2"
-              >
-                <Sparkles className="w-4 h-4" />
-                Book VIP Pass via UPI QR (₹199)
-              </button>
+              {!isFreeEvent && (
+                <div className="w-full border border-[#d4af37]/40 bg-amber-50 text-[#7b5800] py-3 px-4 rounded-xl text-[11px] font-bold text-center">
+                  Booking unavailable — online payments are not yet enabled for this ₹{activeEvent.ticketPrice} event.
+                </div>
+              )}
             </div>
 
             {/* Verification Promises */}

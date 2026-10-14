@@ -10,7 +10,7 @@ interface PassClaimModalProps {
   onClose: () => void;
   event: EventItem | null;
   onPassClaimed: (pass: PassItem) => void;
-  onBook: (eventId: string, tier: string) => Promise<{ pass?: PassItem; error?: string }>;
+  onBook: (eventId: string, tier: string) => Promise<{ pass?: PassItem | undefined; error?: string | undefined }>;
   onViewPasses: () => void;
   userProfile?: UserProfile;
 }

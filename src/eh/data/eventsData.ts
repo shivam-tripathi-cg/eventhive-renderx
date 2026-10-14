@@ -86,60 +86,7 @@ export interface RegisteredAccount {
   avatar?: string;
 }
 
-export const DEFAULT_ACCOUNTS: RegisteredAccount[] = [
-  {
-    id: 'acc-shivam',
-    name: 'Shivam Tripathi',
-    loginId: 'SU202204192',
-    password: 'student@2025',
-    role: 'student',
-    course: 'B.Tech CSE (Computer Science & Engineering)',
-    department: 'Computer Science & Engineering',
-    email: 'shivam.tripathi@swaminarayanuniversity.ac.in',
-    contactNumber: '+91 98250 14920',
-    age: 21,
-    gender: 'Male',
-  },
-  {
-    id: 'acc-admin',
-    name: 'University Admin',
-    loginId: 'trident1593',
-    password: 'trident1593',
-    role: 'admin',
-    course: 'Campus Administration Directorate',
-    department: 'Administrative Directorate',
-    email: 'admin@swaminarayanuniversity.ac.in',
-    contactNumber: '+91 98111 22334',
-    age: 38,
-    gender: 'Male',
-  },
-  {
-    id: 'acc-faculty',
-    name: 'Prof. Rajesh Joshi',
-    loginId: 'FAC-CSE-804',
-    password: 'faculty@2025',
-    role: 'faculty',
-    course: 'Department of Computer Science & Engineering',
-    department: 'Computer Science Faculty',
-    email: 'r.joshi@swaminarayanuniversity.ac.in',
-    contactNumber: '+91 98450 67890',
-    age: 39,
-    gender: 'Male',
-  },
-  {
-    id: 'acc-guest',
-    name: 'Aarav Sharma',
-    loginId: '+91 99000 11223',
-    password: '4829',
-    role: 'guest',
-    course: 'Visitor / Prospective Scholar',
-    department: 'General Public Visitor',
-    email: 'aarav.sharma@gmail.com',
-    contactNumber: '+91 99000 11223',
-    age: 24,
-    gender: 'Male',
-  },
-];
+export const DEFAULT_ACCOUNTS: RegisteredAccount[] = [];
 
 export const INITIAL_USER_PROFILE: UserProfile = {
   name: 'Shivam Tripathi',

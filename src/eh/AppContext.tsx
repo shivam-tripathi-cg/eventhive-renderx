@@ -45,7 +45,7 @@ interface Ctx {
   settingsOpen: boolean;
   setSettingsOpen: (b: boolean) => void;
   toggleWishlist: (eventId: string) => Promise<void>;
-  bookEvent: (eventId: string, tier?: string) => Promise<{ pass?: PassItem; error?: string }>;
+  bookEvent: (eventId: string, tier?: string) => Promise<{ pass?: PassItem | undefined; error?: string | undefined }>;
   updateProfile: (p: UserProfile) => Promise<string | null>;
   logout: () => Promise<void>;
   refreshAll: () => Promise<void>;
@@ -173,13 +173,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const navigateView = useCallback((v: ViewName) => {
     if (v === 'details') {
-      if (selectedEvent) navigate({ to: '/events/$eventId', params: { eventId: selectedEvent.id } });
-      else navigate({ to: '/explore' });
+      return; // openEvent() already navigated to the selected event
     } else {
       navigate({ to: VIEW_PATHS[v] });
     }
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [navigate, selectedEvent]);
+  }, [navigate]);
 
   const openEvent = useCallback((e: EventItem) => {
     setSelectedEvent(e);
@@ -228,7 +227,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [requireVerified, userId, wishlistIds, showToast]);
 
   const bookEvent = useCallback(async (eventId: string, tier?: string) => {
-    const { data, error } = await supabase.rpc('book_event', { _event_id: eventId, _seat_zone: tier ?? undefined });
+    const { data, error } = await supabase.rpc('book_event', { _event_id: eventId, ...(tier ? { _seat_zone: tier } : {}) });
     if (error) {
       const key = Object.keys(BOOK_ERRORS).find((k) => error.message.includes(k));
       return { error: key ? BOOK_ERRORS[key] : 'Booking failed. Please try again.' };

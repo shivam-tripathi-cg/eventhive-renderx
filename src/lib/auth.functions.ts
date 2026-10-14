@@ -96,7 +96,7 @@ export const sendPhoneOtp = createServerFn({ method: 'POST' })
       return { ok: false, error: 'SMS delivery is not configured yet. Please contact the EventHive administrator.' };
     }
 
-    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, '0');
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000).padStart(6, '0');
     await supabaseAdmin.from('phone_otps').update({ consumed_at: new Date().toISOString() }).eq('user_id', context.userId).is('consumed_at', null);
     const { error: insErr } = await supabaseAdmin.from('phone_otps').insert({
       user_id: context.userId, phone: prof.phone, code_hash: await sha256(`${context.userId}:${code}`),

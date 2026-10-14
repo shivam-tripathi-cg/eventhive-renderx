@@ -246,7 +246,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               </button>
 
               <button
-                onClick={() => onOpenClaimModal(CAMPUS_EVENTS[0])}
+                onClick={() => onOpenClaimModal(CAMPUS_EVENTS[0]!)}
                 className="bg-white border border-[#e8e5dc] text-[#111116] px-4 py-2.5 rounded-full text-xs font-bold tracking-wider hover:border-[#b8860b] transition-colors flex items-center gap-1.5 shadow-sm"
               >
                 <Ticket className="w-3.5 h-3.5 text-[#b8860b]" />

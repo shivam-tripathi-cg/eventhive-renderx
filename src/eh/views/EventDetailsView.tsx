@@ -604,7 +604,7 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
 
             <div>
               <div className="font-serif text-3xl font-bold text-[#b8860b] flex items-baseline gap-1.5">
-                {isFreeEvent ? 'FREE' : `₹${activeEvent.ticketPrice}`} <span className="text-xs font-sans text-[#62626e] font-normal">/ for Swaminarayan Univ Students</span>
+                {isFreeEvent ? 'FREE' : `₹${detailed.ticketPrice}`} <span className="text-xs font-sans text-[#62626e] font-normal">/ for Swaminarayan Univ Students</span>
               </div>
               <p className="text-xs text-[#62626e] mt-1">
                 Includes gate pass, refreshments, and eligibility for all trophies.
@@ -635,7 +635,7 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
 
               {!isFreeEvent && (
                 <div className="w-full border border-[#d4af37]/40 bg-amber-50 text-[#7b5800] py-3 px-4 rounded-xl text-[11px] font-bold text-center">
-                  Booking unavailable — online payments are not yet enabled for this ₹{activeEvent.ticketPrice} event.
+                  Booking unavailable — online payments are not yet enabled for this ₹{detailed.ticketPrice} event.
                 </div>
               )}
             </div>

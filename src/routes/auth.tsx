@@ -23,7 +23,7 @@ type Mode = 'signin' | 'signup' | 'admin' | 'forgot';
 const inputCls = 'w-full pl-10 pr-3 py-2.5 text-sm border border-[#e8e5dc] rounded-xl bg-white outline-none focus:border-[#b8860b]';
 const strongPw = (p: string) => p.length >= 8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /\d/.test(p);
 
-function Field({ icon: Icon, label, error, children }: { icon: any; label: string; error?: string; children: React.ReactNode }) {
+function Field({ icon: Icon, label, error, children }: { icon: any; label: string; error?: string | undefined; children: React.ReactNode }) {
   return (
     <div>
       <label className="block text-xs font-semibold text-[#111116] mb-1.5">{label}</label>
@@ -53,7 +53,7 @@ function AuthPage() {
 
   // sign up
   const [su, setSu] = useState({ name: '', email: '', phone: '+91 ', password: '', confirm: '', accountType: 'student', roll: '', course: AVAILABLE_COURSES[2], department: '' });
-  const [errs, setErrs] = useState<Record<string, string>>({});
+  const [errs, setErrs] = useState<Partial<Record<'name' | 'email' | 'phone' | 'password' | 'confirm' | 'roll', string>>>({});
 
   const doSignIn = async (admin: boolean) => {
     setBusy(true); setMsg(null);
@@ -85,7 +85,7 @@ function AuthPage() {
   };
 
   const doSignUp = async () => {
-    const e: Record<string, string> = {};
+    const e: Partial<Record<'name' | 'email' | 'phone' | 'password' | 'confirm' | 'roll', string>> = {};
     if (su.name.trim().length < 2) e.name = 'Enter your full name.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(su.email)) e.email = 'Enter a valid email address.';
     const digits = su.phone.replace(/\D/g, '');
@@ -98,7 +98,7 @@ function AuthPage() {
     setBusy(true); setMsg(null);
     try {
       const avail = await checkFn({ data: { email: su.email.trim(), phone: su.phone, roll: su.roll.trim() || undefined } });
-      const e2: Record<string, string> = {};
+      const e2: typeof e = {};
       if (avail.emailTaken) e2.email = 'An account with this email already exists.';
       if (avail.phoneTaken) e2.phone = 'An account with this mobile number already exists.';
       if (avail.rollTaken) e2.roll = 'This student ID is already registered.';

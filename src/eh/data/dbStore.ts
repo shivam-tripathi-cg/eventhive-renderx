@@ -31,7 +31,7 @@ export interface AttendeeRecord {
   passType: string;
   bookingDate: string;
   isCheckedIn: boolean;
-  checkedInAt?: string;
+  checkedInAt?: string | undefined;
   seatZone: string;
   gateInfo: string;
   pricePaid?: number;
@@ -318,7 +318,7 @@ export class DatabaseService {
     cache.feedback = (data || []).map((f: any) => ({
       id: f.id, eventId: f.event_id || '', eventTitle: f.event_title || '', studentName: f.student_name || '',
       studentRoll: f.student_roll || '', rating: f.rating, category: f.category, message: f.message,
-      createdAt: String(f.created_at).split('T')[0],
+      createdAt: String(f.created_at).split('T')[0] ?? '',
     }));
     emit('eventhive_feedback_updated');
   }

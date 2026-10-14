@@ -45,7 +45,7 @@ interface Ctx {
   settingsOpen: boolean;
   setSettingsOpen: (b: boolean) => void;
   toggleWishlist: (eventId: string) => Promise<void>;
-  bookEvent: (eventId: string, tier?: string) => Promise<{ pass?: PassItem; error?: string }>;
+  bookEvent: (eventId: string, tier?: string) => Promise<{ pass?: PassItem | undefined; error?: string | undefined }>;
   updateProfile: (p: UserProfile) => Promise<string | null>;
   logout: () => Promise<void>;
   refreshAll: () => Promise<void>;
@@ -227,7 +227,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [requireVerified, userId, wishlistIds, showToast]);
 
   const bookEvent = useCallback(async (eventId: string, tier?: string) => {
-    const { data, error } = await supabase.rpc('book_event', { _event_id: eventId, _seat_zone: tier ?? undefined });
+    const { data, error } = await supabase.rpc('book_event', { _event_id: eventId, ...(tier ? { _seat_zone: tier } : {}) });
     if (error) {
       const key = Object.keys(BOOK_ERRORS).find((k) => error.message.includes(k));
       return { error: key ? BOOK_ERRORS[key] : 'Booking failed. Please try again.' };

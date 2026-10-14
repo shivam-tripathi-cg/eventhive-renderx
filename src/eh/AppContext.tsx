@@ -173,13 +173,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const navigateView = useCallback((v: ViewName) => {
     if (v === 'details') {
-      if (selectedEvent) navigate({ to: '/events/$eventId', params: { eventId: selectedEvent.id } });
-      else navigate({ to: '/explore' });
+      return; // openEvent() already navigated to the selected event
     } else {
       navigate({ to: VIEW_PATHS[v] });
     }
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [navigate, selectedEvent]);
+  }, [navigate]);
 
   const openEvent = useCallback((e: EventItem) => {
     setSelectedEvent(e);

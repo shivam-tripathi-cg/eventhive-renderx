@@ -1,24 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from '@tanstack/react-router';
+import { HomeView } from '@/eh/views/HomeView';
+import { useApp } from '@/eh/AppContext';
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
+export const Route = createFileRoute('/')({
+  head: () => ({
+    meta: [
+      { title: 'EventHive — Swaminarayan University Events & Passes' },
+      { name: 'description', content: 'The official cultural and academic event gateway for Swaminarayan University. Discover symposiums, hackathons, sports tournaments, and galas with digital QR entry passes.' },
+      { property: 'og:title', content: 'EventHive — Swaminarayan University' },
+      { property: 'og:description', content: 'Discover campus events and claim digital QR entry passes at Swaminarayan University.' },
+    ],
+  }),
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+function Home() {
+  const a = useApp();
+  return <HomeView onNavigate={a.navigateView} onSelectEvent={a.openEvent} onOpenClaimModal={a.openClaim} wishlistIds={a.wishlistIds} onToggleWishlist={(id) => void a.toggleWishlist(id)} />;
 }

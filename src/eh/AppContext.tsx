@@ -60,7 +60,7 @@ export const useApp = () => {
 
 const BOOK_ERRORS: Record<string, string> = {
   AUTH_REQUIRED: 'Please sign in to book a pass.',
-  VERIFICATION_REQUIRED: 'Verify your email and mobile number before booking.',
+  VERIFICATION_REQUIRED: 'Verify your email address before booking.',
   EVENT_NOT_FOUND: 'This event is no longer available.',
   PAID_BOOKING_DISABLED: 'Booking unavailable — online payments are not yet enabled for paid events.',
   ALREADY_BOOKED: 'You already hold a pass for this event.',
@@ -169,7 +169,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, [refreshAll, loadUser]);
 
-  const isVerified = isAdmin || (verification.emailConfirmed && verification.phoneVerified);
+  const isVerified = isAdmin || verification.emailConfirmed;
 
   const navigateView = useCallback((v: ViewName) => {
     if (v === 'details') {
@@ -193,7 +193,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return false;
     }
     if (!isVerified) {
-      showToast('Verify your email and mobile number to continue.');
+      showToast('Verify your email address to continue.');
       navigate({ to: '/verify' });
       return false;
     }

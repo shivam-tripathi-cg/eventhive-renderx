@@ -77,8 +77,8 @@ function AuthPage() {
         return navigate({ to: '/admin' });
       }
       await refreshAll();
-      const { data: prof } = await supabase.from('profiles').select('phone_verified').maybeSingle();
-      navigate({ to: prof?.phone_verified ? '/' : '/verify' });
+      const { data: { user } } = await supabase.auth.getUser();
+      navigate({ to: user?.email_confirmed_at ? '/' : '/verify' });
     } finally {
       setBusy(false);
     }

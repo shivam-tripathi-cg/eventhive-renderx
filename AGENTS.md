@@ -8,3 +8,10 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## EventHive architecture
+- Original EventHive views/components live in `src/eh/` and keep their prop APIs; routes in `src/routes/` are thin wrappers that pull props from `AppContext` — preserves the original design with minimal edits.
+- `src/eh/data/dbStore.ts` `DatabaseService` is a cache over Lovable Cloud tables so views keep synchronous reads; writes go to the DB then re-sync via window events.
+- Booking only via the `book_event` SQL function (capacity lock, duplicate check, free-only, verified-only) — never insert bookings from the client.
+- Admin role is granted only by the `claim_admin` SQL function (bcrypt passcode in `admin_settings`); never trust client flags.
+- Phone OTP is generated/hashed/verified in `src/lib/auth.functions.ts` server functions and sent through the Twilio connector; `profiles.phone_verified` is server-only (trigger-protected).

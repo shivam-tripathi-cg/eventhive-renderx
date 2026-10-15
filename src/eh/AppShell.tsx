@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { Sparkles, Lock, ShieldAlert } from 'lucide-react';
 import { useApp } from './AppContext';
 import { Navbar } from './components/Navbar';
@@ -10,6 +10,8 @@ import { SettingsModal } from './components/SettingsModal';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const app = useApp();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const active = path === '/' ? 'home' : path.startsWith('/events') ? 'details' : path.startsWith('/auth') ? 'login' : (path.slice(1).split('/')[0] || 'home');
   return (
     <div className="min-h-screen bg-[#fbfbf9] text-[#111116] flex flex-col font-sans selection:bg-[#fed65b]/40 transition-colors duration-200">
       {app.toast && (
@@ -19,7 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
       <Navbar
-        activeView={'home' as any}
+        activeView={active as any}
         onNavigate={app.navigateView}
         activePassCount={app.passes.length}
         wishlistCount={app.wishlistIds.length}

@@ -173,7 +173,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const navigateView = useCallback((v: ViewName) => {
     if (v === 'details') {
-      return; // openEvent() already navigated to the selected event
+      // Navbar "Thanganat 5.0" button: open the Thanganat event page directly
+      navigate({ to: '/events/$eventId', params: { eventId: 'thanganat-5' } });
     } else {
       navigate({ to: VIEW_PATHS[v] });
     }

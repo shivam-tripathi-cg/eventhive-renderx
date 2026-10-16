@@ -98,7 +98,7 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
               <span className="w-1.5 h-1.5 rounded-full bg-[#b8860b]"></span>
               {activeEvent.categoryLabel} • Academic Year 2024-25
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-[10px] font-bold text-[#15803d] border border-emerald-200">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-[10px] font-bold text-[#b8860b] border border-[#d4af37]/40">
               <ShieldCheck className="w-3.5 h-3.5" />
               Accredited Campus Event
             </span>
@@ -169,7 +169,7 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#62626e] flex items-center gap-1.5 mb-1">
               <Ticket className="w-3.5 h-3.5 text-[#b8860b]" /> Access
             </span>
-            <div className="font-bold text-xs sm:text-sm text-[#15803d]">Verified Digital Pass</div>
+            <div className="font-bold text-xs sm:text-sm text-[#b8860b]">Verified Digital Pass</div>
             <div className="text-[11px] text-[#62626e]">Gate Turnstile QR</div>
           </div>
         </div>
@@ -316,7 +316,7 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
                 { title: 'Dandiya Sync Round', bg: 'from-rose-900 to-neutral-900', sub: 'Dodhiya circles' },
                 { title: 'Maha Aarti Ceremony', bg: 'from-yellow-900 to-neutral-950', sub: 'Luminous lamp view' },
                 { title: 'Winners Podium 2024', bg: 'from-blue-900 to-black', sub: 'Trophy celebrations' },
-                { title: 'Food Plaza Arena', bg: 'from-emerald-900 to-stone-900', sub: '32 food kiosks' },
+                { title: 'Food Plaza Arena', bg: 'from-amber-900 to-stone-900', sub: '32 food kiosks' },
                 { title: 'Dhol Beats Soundcheck', bg: 'from-purple-900 to-black', sub: 'Live acoustic set' },
               ].map((m, idx) => (
                 <div
@@ -571,7 +571,7 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
 
               <div className="flex items-center justify-between">
                 {feedbackSubmitted ? (
-                  <span className="text-xs font-bold text-[#15803d] flex items-center gap-1">
+                  <span className="text-xs font-bold text-[#b8860b] flex items-center gap-1">
                     <CheckCircle className="w-4 h-4" /> Thank you for your feedback!
                   </span>
                 ) : <div></div>}
@@ -596,8 +596,8 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
               <span className="font-bold text-[10px] uppercase tracking-wider bg-amber-50 text-[#b8860b] px-2.5 py-0.5 rounded-full border border-[#d4af37]/30">
                 Fast Track Pass
               </span>
-              <span className="font-bold text-[#15803d] flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-[#15803d] animate-pulse"></span>
+              <span className="font-bold text-[#b8860b] flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#b8860b] animate-pulse"></span>
                 {spotsLeft > 0 ? `${spotsLeft} Spots Left` : 'Sold Out'}
               </span>
             </div>
@@ -643,15 +643,15 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
             {/* Verification Promises */}
             <div className="space-y-2 pt-2 text-xs text-[#2d2d34]">
               <div className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" />
+                <CheckCircle className="w-4 h-4 text-[#b8860b] shrink-0 mt-0.5" />
                 <span>Physical SU Student ID card required</span>
               </div>
               <div className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" />
+                <CheckCircle className="w-4 h-4 text-[#b8860b] shrink-0 mt-0.5" />
                 <span>1 guest pass permitted per enrollment</span>
               </div>
               <div className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" />
+                <CheckCircle className="w-4 h-4 text-[#b8860b] shrink-0 mt-0.5" />
                 <span>Live streaming for campus alumni via portal</span>
               </div>
             </div>
@@ -747,7 +747,7 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
               </form>
             ) : (
               <div className="py-6 text-center space-y-2">
-                <CheckCircle className="w-10 h-10 text-[#15803d] mx-auto" />
+                <CheckCircle className="w-10 h-10 text-[#b8860b] mx-auto" />
                 <p className="text-sm font-bold text-[#111116]">Registration Confirmed!</p>
                 <p className="text-xs text-[#62626e]">Jury bib number will be assigned at Gate 02 registration desk.</p>
               </div>

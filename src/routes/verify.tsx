@@ -40,6 +40,15 @@ function VerifyPage() {
     }
   }, [app.ready, app.userId, app.isVerified]);
 
+  // Auto-detect confirmation: when the user clicks the email link (any tab) or returns here, refresh status.
+  useEffect(() => {
+    if (!app.userId || emailDone) return;
+    const onFocus = () => void app.refreshAll();
+    window.addEventListener('focus', onFocus);
+    const t = setInterval(() => void app.refreshAll(), 8000);
+    return () => { window.removeEventListener('focus', onFocus); clearInterval(t); };
+  }, [app.userId, emailDone, app.refreshAll]);
+
   const verifyEmail = async () => {
     setBusy(true); setEmailMsg(null);
     const { error } = await supabase.auth.verifyOtp({ email, token: emailCode.trim(), type: 'signup' });
@@ -72,7 +81,7 @@ function VerifyPage() {
           </div>
           {!emailDone && (
             <>
-              <p className="text-xs text-[#62626e]">We sent a confirmation email to <b>{email || 'your inbox'}</b>. Click the link in it, or enter the code from the email here.</p>
+              <p className="text-xs text-[#62626e]">We sent a confirmation email to <b>{email || 'your inbox'}</b>. <b>Click the "Confirm your email" link in that email</b> — this page will detect it automatically within a few seconds. If your email contains a code instead, enter it below.</p>
               <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full px-3 py-2.5 border border-[#e8e5dc] rounded-xl text-sm outline-none focus:border-[#b8860b]" />
               <input inputMode="numeric" maxLength={10} value={emailCode} onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, ''))} placeholder="Email code" className={otpInput} />
               <div className="flex gap-2">

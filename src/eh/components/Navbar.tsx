@@ -93,7 +93,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('home')}
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'home'
-                ? 'bg-[#111116] text-[#ffffff] shadow-sm'
+                ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
                 : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
             }`}
           >
@@ -105,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('explore')}
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'explore'
-                ? 'bg-[#111116] text-[#ffffff] shadow-sm'
+                ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
                 : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
             }`}
           >
@@ -117,7 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('details')}
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'details'
-                ? 'bg-[#111116] text-[#ffffff] shadow-sm'
+                ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
                 : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
             }`}
           >
@@ -146,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('wishlist')}
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'wishlist'
-                ? 'bg-[#111116] text-[#ffffff] shadow-sm'
+                ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
                 : 'text-[#62626e] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
             }`}
           >
@@ -380,7 +380,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => handleNavClick('home')}
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-              activeView === 'home' ? 'bg-[#111116] text-white' : 'text-[#2d2d34] hover:bg-[#f4f3ef]'
+              activeView === 'home' ? 'bg-gold-gradient text-white shadow-gold-glow' : 'text-[#2d2d34] hover:bg-[#f4f3ef]'
             }`}
           >
             <Home className="w-4 h-4" />
@@ -390,7 +390,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => handleNavClick('explore')}
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-              activeView === 'explore' ? 'bg-[#111116] text-white' : 'text-[#2d2d34] hover:bg-[#f4f3ef]'
+              activeView === 'explore' ? 'bg-gold-gradient text-white shadow-gold-glow' : 'text-[#2d2d34] hover:bg-[#f4f3ef]'
             }`}
           >
             <Compass className="w-4 h-4" />
@@ -400,7 +400,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => handleNavClick('details')}
             className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-              activeView === 'details' ? 'bg-[#111116] text-white' : 'text-[#2d2d34] hover:bg-[#f4f3ef]'
+              activeView === 'details' ? 'bg-gold-gradient text-white shadow-gold-glow' : 'text-[#2d2d34] hover:bg-[#f4f3ef]'
             }`}
           >
             <Calendar className="w-4 h-4" />
@@ -425,7 +425,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => handleNavClick('wishlist')}
             className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
-              activeView === 'wishlist' ? 'bg-[#111116] text-white' : 'text-[#2d2d34] hover:bg-[#f4f3ef]'
+              activeView === 'wishlist' ? 'bg-gold-gradient text-white shadow-gold-glow' : 'text-[#2d2d34] hover:bg-[#f4f3ef]'
             }`}
           >
             <span className="flex items-center gap-3">

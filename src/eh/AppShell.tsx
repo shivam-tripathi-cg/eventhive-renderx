@@ -35,7 +35,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {app.userId && !app.isVerified && (
         <div className="bg-amber-50 border-b border-[#d4af37]/40 text-[#7b5800] text-xs font-semibold px-4 py-2 text-center">
           Your account isn't fully verified yet.{' '}
-          <Link to="/verify" className="underline font-bold">Verify email & mobile</Link> to book passes and save events.
+          <Link to="/verify" className="underline font-bold">Verify your email</Link> to book passes and save events.
         </div>
       )}
       <div className="flex-1">{children}</div>
@@ -78,7 +78,7 @@ export function RequireAuth({ children, admin, verified }: { children: React.Rea
   }
   if (verified && !app.isVerified) {
     return (
-      <Gate icon={ShieldAlert} title="Verification pending" text="Verify both your email address and mobile number to unlock this page.">
+      <Gate icon={ShieldAlert} title="Verification pending" text="Verify your email address to unlock this page.">
         <Link to="/verify" className="bg-[#111116] text-white px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider">Verify Now</Link>
       </Gate>
     );

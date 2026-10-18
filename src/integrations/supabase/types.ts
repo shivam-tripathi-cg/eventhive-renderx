@@ -326,6 +326,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_users: {
+        Args: never
+        Returns: {
+          account_type: string
+          age: number
+          bookings_count: number
+          course: string
+          created_at: string
+          department: string
+          email: string
+          email_confirmed: boolean
+          full_name: string
+          gender: string
+          id: string
+          is_admin: boolean
+          last_sign_in_at: string
+          phone: string
+          roll_number: string
+          wishlist_count: number
+        }[]
+      }
       book_event: {
         Args: { _event_id: string; _seat_zone?: string }
         Returns: {

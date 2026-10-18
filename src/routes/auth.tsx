@@ -67,6 +67,7 @@ function AuthPage() {
       }
       if (r.status !== 'OK') return setMsg({ kind: 'error', text: 'Sign-in failed. Please try again.' });
       await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token });
+      void DatabaseService.logActivity({ type: 'login', title: admin ? 'Admin Login' : 'Logged In', description: `Signed in via ${identifier.includes('@') ? 'email' : 'mobile'} on ${navigator.userAgent.includes('Mobi') ? 'mobile' : 'desktop'}.` });
       if (admin) {
         const { data } = await supabase.rpc('claim_admin', { _passcode: passcode });
         if (!data) {

@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { DetailedEventItem, AttendeeRecord, EventFeedbackRecord, DatabaseService } from '../data/dbStore';
 import { AVAILABLE_COURSES, UserProfile } from '../data/eventsData';
 import { ScanableQrCode } from '../components/ScanableQrCode';
+import { AdminUsersTab } from '../components/AdminUsersTab';
 
 interface AdminPortalViewProps {
   userProfile: UserProfile;
@@ -31,7 +32,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   const [pinError, setPinError] = useState('');
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<'events' | 'attendees' | 'scanner' | 'feedback' | 'analytics'>('events');
+  const [activeTab, setActiveTab] = useState<'events' | 'users' | 'attendees' | 'scanner' | 'feedback' | 'analytics'>('events');
 
   // Database States
   const [events, setEvents] = useState<DetailedEventItem[]>([]);
@@ -500,6 +501,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
         <div className="max-w-[1440px] mx-auto mt-6 pt-4 border-t border-white/10 flex items-center gap-2 overflow-x-auto pb-1">
           {[
             { id: 'events', label: '🎪 Events Manager', count: events.length },
+            { id: 'users', label: '🧑‍🎓 Users', count: null },
             { id: 'attendees', label: '👥 Attendees Directory', count: attendees.length },
             { id: 'scanner', label: '📱 Gate QR Scanner', count: null },
             { id: 'feedback', label: '💬 Student Feedback', count: feedbackList.length },
@@ -1004,6 +1006,8 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
             )}
           </div>
         )}
+
+        {activeTab === 'users' && <AdminUsersTab notify={(m) => { setToastMsg(m); setTimeout(() => setToastMsg(null), 3500); }} />}
 
         {/* ===================== TAB 4: STUDENT FEEDBACK ===================== */}
         {activeTab === 'feedback' && (

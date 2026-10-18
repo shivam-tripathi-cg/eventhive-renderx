@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { loginWithIdentifier, normalizePhone } from './identifier-login';
 
 const OTP_TTL_MIN = 5;
 const MAX_SENDS_PER_HOUR = 5;
@@ -11,29 +12,12 @@ async function sha256(s: string) {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export const normalizePhone = (raw: string) => {
-  const digits = raw.replace(/[^\d+]/g, '');
-  if (digits.startsWith('+')) return '+' + digits.slice(1).replace(/\D/g, '');
-  const d = digits.replace(/\D/g, '');
-  if (d.length === 10) return '+91' + d;
-  return '+' + d;
-};
-
-/** Resolve email/phone to an account and sign in, distinguishing unknown account from wrong password. */
+/** Authenticate email directly; phone lookup stays private on the server. */
 export const signInWithIdentifier = createServerFn({ method: 'POST' })
   .inputValidator((d: unknown) =>
     z.object({ identifier: z.string().trim().min(3).max(200), password: z.string().min(1).max(200) }).parse(d),
   )
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const id = data.identifier;
-    const isEmail = id.includes('@');
-    const q = supabaseAdmin.from('profiles').select('email');
-    const { data: prof } = isEmail
-      ? await q.ilike('email', id.toLowerCase()).maybeSingle()
-      : await q.eq('phone', normalizePhone(id)).maybeSingle();
-    if (!prof?.email) return { status: 'NO_ACCOUNT' as const };
-
     const { createClient } = await import('@supabase/supabase-js');
     const key = process.env['SUPABASE_PUBLISHABLE_KEY']!;
     const pub = createClient(process.env['SUPABASE_URL']!, key, {
@@ -47,18 +31,14 @@ export const signInWithIdentifier = createServerFn({ method: 'POST' })
         },
       },
     });
-    const { data: res, error } = await pub.auth.signInWithPassword({ email: prof.email, password: data.password });
-    if (error) {
-      if (/confirm/i.test(error.message)) return { status: 'EMAIL_UNCONFIRMED' as const, email: prof.email };
-      if (/invalid/i.test(error.message)) return { status: 'WRONG_PASSWORD' as const };
-      console.error('sign-in error', error.message);
-      return { status: 'ERROR' as const };
-    }
-    return {
-      status: 'OK' as const,
-      access_token: res.session!.access_token,
-      refresh_token: res.session!.refresh_token,
-    };
+    return loginWithIdentifier(data.identifier, data.password, pub.auth, async (phone) => {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const { data: prof, error } = await supabaseAdmin.from('profiles').select('id').eq('phone', phone).maybeSingle();
+      if (error || !prof) return { email: null, failed: !!error };
+      // Admins can edit profile information; use the actual Auth email for credentials.
+      const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(prof.id);
+      return { email: account.user?.email ?? null, failed: !!accountError };
+    });
   });
 
 /** Pre-signup duplicate check (email / phone / student id). */
@@ -70,10 +50,11 @@ export const checkSignupAvailability = createServerFn({ method: 'POST' })
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
     const phone = normalizePhone(data.phone);
     const [e, p, r] = await Promise.all([
-      supabaseAdmin.from('profiles').select('id').ilike('email', data.email.toLowerCase()).maybeSingle(),
+      supabaseAdmin.from('profiles').select('id').eq('email', data.email.trim().toLowerCase()).maybeSingle(),
       supabaseAdmin.from('profiles').select('id').eq('phone', phone).maybeSingle(),
       data.roll ? supabaseAdmin.from('profiles').select('id').ilike('roll_number', data.roll).maybeSingle() : Promise.resolve({ data: null }),
     ]);
+    if (e.error || p.error || ('error' in r && r.error)) throw new Error('Could not check account details. Please try again.');
     return { emailTaken: !!e.data, phoneTaken: !!p.data, rollTaken: !!r.data, phone };
   });
 
@@ -96,7 +77,8 @@ export const sendPhoneOtp = createServerFn({ method: 'POST' })
       return { ok: false, error: 'SMS delivery is not configured yet. Please contact the EventHive administrator.' };
     }
 
-    const code = String(crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000).padStart(6, '0');
+    const random = crypto.getRandomValues(new Uint32Array(1));
+    const code = String((random[0] ?? 0) % 1_000_000).padStart(6, '0');
     await supabaseAdmin.from('phone_otps').update({ consumed_at: new Date().toISOString() }).eq('user_id', context.userId).is('consumed_at', null);
     const { error: insErr } = await supabaseAdmin.from('phone_otps').insert({
       user_id: context.userId, phone: prof.phone, code_hash: await sha256(`${context.userId}:${code}`),

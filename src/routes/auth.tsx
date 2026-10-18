@@ -7,6 +7,7 @@ import { signInWithIdentifier, checkSignupAvailability } from '@/lib/auth.functi
 import { AVAILABLE_COURSES } from '@/eh/data/eventsData';
 import { useApp } from '@/eh/AppContext';
 import { DatabaseService } from '@/eh/data/dbStore';
+import { Button } from '@/components/ui/button';
 
 export const Route = createFileRoute('/auth')({
   head: () => ({
@@ -15,6 +16,8 @@ export const Route = createFileRoute('/auth')({
       { name: 'description', content: 'Sign in or create your EventHive account to book campus event passes at Swaminarayan University.' },
       { property: 'og:title', content: 'Sign In — EventHive' },
       { property: 'og:description', content: 'Sign in or create your EventHive account to book campus event passes.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
   }),
   component: AuthPage,
@@ -44,7 +47,7 @@ function AuthPage() {
   const checkFn = useServerFn(checkSignupAvailability);
   const [mode, setMode] = useState<Mode>('signin');
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ kind: 'error' | 'ok'; text: string; cta?: 'signup' | 'verify' } | null>(null);
+  const [msg, setMsg] = useState<{ kind: 'error' | 'ok'; text: string; cta?: 'signup' | 'verify' | 'signin' } | null>(null);
   const [showPw, setShowPw] = useState(false);
 
   // sign in
@@ -57,17 +60,18 @@ function AuthPage() {
   const [errs, setErrs] = useState<Partial<Record<'name' | 'email' | 'phone' | 'password' | 'confirm' | 'roll', string>>>({});
 
   const doSignIn = async (admin: boolean) => {
+    if (busy) return;
     setBusy(true); setMsg(null);
     try {
       const r = await signInFn({ data: { identifier, password } });
-      if (r.status === 'NO_ACCOUNT') return setMsg({ kind: 'error', text: 'No account found with these details. Please sign up first.', cta: 'signup' });
-      if (r.status === 'WRONG_PASSWORD') return setMsg({ kind: 'error', text: 'Incorrect password. Please try again.' });
+      if (r.status === 'INVALID_CREDENTIALS') return setMsg({ kind: 'error', text: 'Email/mobile or password is incorrect. If you already signed up, use Forgot password instead of creating another account.' });
       if (r.status === 'EMAIL_UNCONFIRMED') {
         sessionStorage.setItem('eh_pending_email', r.email);
         return setMsg({ kind: 'error', text: 'Your email is not verified yet. Please complete verification.', cta: 'verify' });
       }
       if (r.status !== 'OK') return setMsg({ kind: 'error', text: 'Sign-in failed. Please try again.' });
-      await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token });
+      const { error: sessionError } = await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token });
+      if (sessionError) return setMsg({ kind: 'error', text: 'Could not complete sign-in. Please try again.' });
       void DatabaseService.logActivity({ type: 'login', title: admin ? 'Admin Login' : 'Logged In', description: `Signed in via ${identifier.includes('@') ? 'email' : 'mobile'} on ${navigator.userAgent.includes('Mobi') ? 'mobile' : 'desktop'}.` });
       if (admin) {
         const { data } = await supabase.rpc('claim_admin', { _passcode: passcode });
@@ -80,13 +84,17 @@ function AuthPage() {
       }
       await refreshAll();
       const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return setMsg({ kind: 'error', text: 'Could not confirm your sign-in. Please try again.' });
       navigate({ to: user?.email_confirmed_at ? '/' : '/verify' });
+    } catch {
+      setMsg({ kind: 'error', text: 'Connection interrupted. Please try signing in again; you do not need to sign up again.' });
     } finally {
       setBusy(false);
     }
   };
 
   const doSignUp = async () => {
+    if (busy) return;
     const e: Partial<Record<'name' | 'email' | 'phone' | 'password' | 'confirm' | 'roll', string>> = {};
     if (su.name.trim().length < 2) e.name = 'Enter your full name.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(su.email)) e.email = 'Enter a valid email address.';
@@ -101,11 +109,15 @@ function AuthPage() {
     try {
       const avail = await checkFn({ data: { email: su.email.trim(), phone: su.phone, roll: su.roll.trim() || undefined } });
       const e2: typeof e = {};
-      if (avail.emailTaken) e2.email = 'An account with this email already exists.';
+      if (avail.emailTaken) {
+        setIdentifier(su.email.trim());
+        setPassword('');
+        return setMsg({ kind: 'ok', text: 'Your account already exists. Sign in with your original password, or use Forgot password. If verification is pending, sign-in will take you to verification.', cta: 'signin' });
+      }
       if (avail.phoneTaken) e2.phone = 'An account with this mobile number already exists.';
       if (avail.rollTaken) e2.roll = 'This student ID is already registered.';
       if (Object.keys(e2).length) return setErrs(e2);
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email: su.email.trim().toLowerCase(),
         password: su.password,
         options: {
@@ -114,18 +126,29 @@ function AuthPage() {
         },
       });
       if (error) return setMsg({ kind: 'error', text: error.message });
+      if (data.user?.identities?.length === 0) {
+        setIdentifier(su.email.trim());
+        return setMsg({ kind: 'ok', text: 'This account already exists. Sign in or reset your password.', cta: 'signin' });
+      }
       sessionStorage.setItem('eh_pending_email', su.email.trim().toLowerCase());
-      navigate({ to: '/verify' });
+      if (data.session) await refreshAll();
+      navigate({ to: data.session && data.user?.email_confirmed_at ? '/' : '/verify' });
+    } catch {
+      setMsg({ kind: 'error', text: 'Connection interrupted. Your account may have been created. Try signing in before signing up again.', cta: 'signin' });
     } finally {
       setBusy(false);
     }
   };
 
   const doForgot = async () => {
-    setBusy(true);
-    await supabase.auth.resetPasswordForEmail(identifier.trim(), { redirectTo: `${window.location.origin}/reset-password` });
-    setBusy(false);
-    setMsg({ kind: 'ok', text: 'If an account exists for that email, a password reset link has been sent.' });
+    if (busy) return;
+    setBusy(true); setMsg(null);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(identifier.trim(), { redirectTo: `${window.location.origin}/reset-password` });
+      setMsg(error ? { kind: 'error', text: 'Could not send a reset email. Please try again shortly.' } : { kind: 'ok', text: 'If an account exists for that email, a password reset link has been sent.' });
+    } catch {
+      setMsg({ kind: 'error', text: 'Connection interrupted. Please try again.' });
+    } finally { setBusy(false); }
   };
 
   const tabs: { id: Mode; label: string }[] = [
@@ -170,6 +193,9 @@ function AuthPage() {
               )}
               {msg.cta === 'verify' && (
                 <Link to="/verify" className="mt-2 inline-block bg-[#111116] text-white px-4 py-2 rounded-lg text-[11px] font-bold uppercase">Continue Verification</Link>
+              )}
+              {msg.cta === 'signin' && (
+                <Button type="button" onClick={() => { setMode('signin'); setMsg(null); }} className="mt-2">Sign in to existing account</Button>
               )}
             </div>
           )}
@@ -255,7 +281,7 @@ function AuthPage() {
               <button disabled={busy} className="w-full bg-gold-gradient text-white py-3 rounded-xl text-xs font-bold uppercase tracking-wider shadow-gold-glow disabled:opacity-60">
                 {busy ? 'Creating account…' : 'Create Account & Verify'}
               </button>
-              <p className="text-[11px] text-[#62626e] text-center">You'll verify both your email and mobile number before booking passes.</p>
+              <p className="text-[11px] text-[#62626e] text-center">Verify your email before booking passes. Mobile verification is not required.</p>
             </form>
           )}
         </div>

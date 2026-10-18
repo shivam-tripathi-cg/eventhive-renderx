@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## EventHive architecture
+- Email login authenticates against Auth directly; phone login resolves the actual Auth email server-side, never an editable profile email — profile drift must not block valid credentials.
 - Original EventHive views/components live in `src/eh/` and keep their prop APIs; routes in `src/routes/` are thin wrappers that pull props from `AppContext` — preserves the original design with minimal edits.
 - `src/eh/data/dbStore.ts` `DatabaseService` is a cache over Lovable Cloud tables so views keep synchronous reads; writes go to the DB then re-sync via window events.
 - Booking only via the `book_event` SQL function (capacity lock, duplicate check, free-only, verified-only) — never insert bookings from the client.

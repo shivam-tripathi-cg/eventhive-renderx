@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { signInWithIdentifier, checkSignupAvailability } from '@/lib/auth.functions';
 import { AVAILABLE_COURSES } from '@/eh/data/eventsData';
 import { useApp } from '@/eh/AppContext';
+import { DatabaseService } from '@/eh/data/dbStore';
 
 export const Route = createFileRoute('/auth')({
   head: () => ({

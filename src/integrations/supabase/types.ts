@@ -25,6 +25,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -53,6 +54,7 @@ export type Database = {
           passcode_hash: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           passcode_hash: string
@@ -77,10 +79,11 @@ export type Database = {
           holder_roll: string | null
           id: string
           is_checked_in: boolean
-          pass: Json
+          pass: NonNullable<Json>
           pass_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           checked_in_at?: string | null
           created_at?: string
@@ -92,7 +95,7 @@ export type Database = {
           holder_roll?: string | null
           id?: string
           is_checked_in?: boolean
-          pass: Json
+          pass: NonNullable<Json>
           pass_id: string
           user_id: string
         }
@@ -107,7 +110,7 @@ export type Database = {
           holder_roll?: string | null
           id?: string
           is_checked_in?: boolean
-          pass?: Json
+          pass?: NonNullable<Json>
           pass_id?: string
           user_id?: string
         }
@@ -125,17 +128,18 @@ export type Database = {
         Row: {
           capacity: number
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           is_free: boolean
           sort_order: number
           status: string
           ticket_price: number
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           created_at?: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           is_free?: boolean
           sort_order?: number
@@ -145,7 +149,7 @@ export type Database = {
         Update: {
           capacity?: number
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           is_free?: boolean
           sort_order?: number
@@ -167,6 +171,7 @@ export type Database = {
           student_roll: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -204,6 +209,7 @@ export type Database = {
           phone: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           code_hash: string
@@ -243,6 +249,7 @@ export type Database = {
           roll_number: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_type?: string
           age?: number | null
@@ -283,6 +290,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -301,6 +309,7 @@ export type Database = {
           event_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -327,7 +336,7 @@ export type Database = {
     }
     Functions: {
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           account_type: string
           age: number
@@ -360,7 +369,7 @@ export type Database = {
           holder_roll: string | null
           id: string
           is_checked_in: boolean
-          pass: Json
+          pass: NonNullable<Json>
           pass_id: string
           user_id: string
         }

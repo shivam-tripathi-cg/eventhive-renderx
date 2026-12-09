@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { hasAdminRole } from '@/lib/admin-access';
 import { DatabaseService } from './data/dbStore';
 import type { EventItem, PassItem, UserProfile } from './data/eventsData';
 
@@ -131,7 +132,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       supabase.from('bookings').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabase.from('wishlist').select('event_id').eq('user_id', user.id),
     ]);
-    const admin = !!roles?.some((r) => r.role === 'admin');
+    const admin = hasAdminRole(roles);
     setIsAdmin(admin);
     setVerification({ emailConfirmed: !!user.email_confirmed_at, phoneVerified: !!prof?.phone_verified });
     setUserProfile({

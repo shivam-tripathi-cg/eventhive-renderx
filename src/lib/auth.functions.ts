@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { loginWithIdentifier, normalizePhone } from './identifier-login';
+import { loginWithIdentifier } from './identifier-login';
 
 const OTP_TTL_MIN = 5;
 const MAX_SENDS_PER_HOUR = 5;
@@ -39,23 +39,6 @@ export const signInWithIdentifier = createServerFn({ method: 'POST' })
       const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(prof.id);
       return { email: account.user?.email ?? null, failed: !!accountError };
     });
-  });
-
-/** Pre-signup duplicate check (email / phone / student id). */
-export const checkSignupAvailability = createServerFn({ method: 'POST' })
-  .inputValidator((d: unknown) =>
-    z.object({ email: z.string().email().max(200), phone: z.string().min(8).max(20), roll: z.string().max(40).optional() }).parse(d),
-  )
-  .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const phone = normalizePhone(data.phone);
-    const [e, p, r] = await Promise.all([
-      supabaseAdmin.from('profiles').select('id').eq('email', data.email.trim().toLowerCase()).maybeSingle(),
-      supabaseAdmin.from('profiles').select('id').eq('phone', phone).maybeSingle(),
-      data.roll ? supabaseAdmin.from('profiles').select('id').ilike('roll_number', data.roll).maybeSingle() : Promise.resolve({ data: null }),
-    ]);
-    if (e.error || p.error || ('error' in r && r.error)) throw new Error('Could not check account details. Please try again.');
-    return { emailTaken: !!e.data, phoneTaken: !!p.data, rollTaken: !!r.data, phone };
   });
 
 export const sendPhoneOtp = createServerFn({ method: 'POST' })

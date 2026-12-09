@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { ShieldCheck, Lock, Mail, Phone, User, Hash, Eye, EyeOff, ArrowRight, GraduationCap } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { signInWithIdentifier, checkSignupAvailability } from '@/lib/auth.functions';
+import { signInWithIdentifier } from '@/lib/auth.functions';
+import { hasAdminRole } from '@/lib/admin-access';
+import { normalizePhone } from '@/lib/identifier-login';
 import { AVAILABLE_COURSES } from '@/eh/data/eventsData';
 import { useApp } from '@/eh/AppContext';
 import { DatabaseService } from '@/eh/data/dbStore';
@@ -44,7 +46,6 @@ function AuthPage() {
   const navigate = useNavigate();
   const { refreshAll } = useApp();
   const signInFn = useServerFn(signInWithIdentifier);
-  const checkFn = useServerFn(checkSignupAvailability);
   const [mode, setMode] = useState<Mode>('signin');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'error' | 'ok'; text: string; cta?: 'signup' | 'verify' | 'signin' } | null>(null);
@@ -53,7 +54,6 @@ function AuthPage() {
   // sign in
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [passcode, setPasscode] = useState('');
 
   // sign up
   const [su, setSu] = useState({ name: '', email: '', phone: '+91 ', password: '', confirm: '', accountType: 'student', roll: '', course: AVAILABLE_COURSES[2], department: '' });
@@ -72,16 +72,20 @@ function AuthPage() {
       if (r.status !== 'OK') return setMsg({ kind: 'error', text: 'Sign-in failed. Please try again.' });
       const { error: sessionError } = await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token });
       if (sessionError) return setMsg({ kind: 'error', text: 'Could not complete sign-in. Please try again.' });
-      void DatabaseService.logActivity({ type: 'login', title: admin ? 'Admin Login' : 'Logged In', description: `Signed in via ${identifier.includes('@') ? 'email' : 'mobile'} on ${navigator.userAgent.includes('Mobi') ? 'mobile' : 'desktop'}.` });
       if (admin) {
-        const { data } = await supabase.rpc('claim_admin', { _passcode: passcode });
-        if (!data) {
+        const { data: { user } } = await supabase.auth.getUser();
+        const { data: roles, error: rolesError } = user
+          ? await supabase.from('user_roles').select('role').eq('user_id', user.id)
+          : { data: null, error: new Error('Missing signed-in user') };
+        if (rolesError || !hasAdminRole(roles)) {
           await supabase.auth.signOut();
-          return setMsg({ kind: 'error', text: 'Invalid admin passcode.' });
+          return setMsg({ kind: 'error', text: 'This account is not authorized for administrator access.' });
         }
+        void DatabaseService.logActivity({ type: 'login', title: 'Admin Login', description: `Signed in via ${identifier.includes('@') ? 'email' : 'mobile'} on ${navigator.userAgent.includes('Mobi') ? 'mobile' : 'desktop'}.` });
         await refreshAll();
         return navigate({ to: '/admin' });
       }
+      void DatabaseService.logActivity({ type: 'login', title: 'Logged In', description: `Signed in via ${identifier.includes('@') ? 'email' : 'mobile'} on ${navigator.userAgent.includes('Mobi') ? 'mobile' : 'desktop'}.` });
       await refreshAll();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return setMsg({ kind: 'error', text: 'Could not confirm your sign-in. Please try again.' });
@@ -107,28 +111,19 @@ function AuthPage() {
     if (Object.keys(e).length) return;
     setBusy(true); setMsg(null);
     try {
-      const avail = await checkFn({ data: { email: su.email.trim(), phone: su.phone, roll: su.roll.trim() || undefined } });
-      const e2: typeof e = {};
-      if (avail.emailTaken) {
-        setIdentifier(su.email.trim());
-        setPassword('');
-        return setMsg({ kind: 'ok', text: 'Your account already exists. Sign in with your original password, or use Forgot password. If verification is pending, sign-in will take you to verification.', cta: 'signin' });
-      }
-      if (avail.phoneTaken) e2.phone = 'An account with this mobile number already exists.';
-      if (avail.rollTaken) e2.roll = 'This student ID is already registered.';
-      if (Object.keys(e2).length) return setErrs(e2);
+      const normalizedPhone = normalizePhone(su.phone);
       const { data, error } = await supabase.auth.signUp({
         email: su.email.trim().toLowerCase(),
         password: su.password,
         options: {
           emailRedirectTo: `${window.location.origin}/verify`,
-          data: { full_name: su.name.trim(), phone: avail.phone, account_type: su.accountType, roll_number: su.roll.trim(), course: su.course, department: su.department.trim() },
+          data: { full_name: su.name.trim(), phone: normalizedPhone, account_type: su.accountType, roll_number: su.roll.trim(), course: su.course, department: su.department.trim() },
         },
       });
-      if (error) return setMsg({ kind: 'error', text: error.message });
+      if (error) return setMsg({ kind: 'error', text: 'We could not create an account with those details. Please check the information or sign in if you already have an account.' });
       if (data.user?.identities?.length === 0) {
         setIdentifier(su.email.trim());
-        return setMsg({ kind: 'ok', text: 'This account already exists. Sign in or reset your password.', cta: 'signin' });
+        return setMsg({ kind: 'ok', text: 'If an account already exists, sign in with your password or use Forgot password.', cta: 'signin' });
       }
       sessionStorage.setItem('eh_pending_email', su.email.trim().toLowerCase());
       if (data.session) await refreshAll();
@@ -211,13 +206,8 @@ function AuthPage() {
                   {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </Field>
-              {mode === 'admin' && (
-                <Field icon={ShieldCheck} label="Admin Passcode">
-                  <input required type="password" value={passcode} onChange={(e) => setPasscode(e.target.value)} className={inputCls} autoComplete="off" />
-                </Field>
-              )}
               <button disabled={busy} className="w-full bg-gold-gradient text-white py-3 rounded-xl text-xs font-bold uppercase tracking-wider shadow-gold-glow disabled:opacity-60 flex items-center justify-center gap-2">
-                {busy ? 'Please wait…' : mode === 'admin' ? 'Unlock Admin Portal' : 'Sign In'} <ArrowRight className="w-4 h-4" />
+                {busy ? 'Please wait…' : mode === 'admin' ? 'Admin Sign In' : 'Sign In'} <ArrowRight className="w-4 h-4" />
               </button>
               {mode === 'signin' && (
                 <button type="button" onClick={() => { setMode('forgot'); setMsg(null); }} className="w-full text-center text-xs font-semibold text-[#b8860b] hover:underline">

@@ -69,10 +69,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 export function RequireAuth({ children, admin, verified }: { children: React.ReactNode; admin?: boolean; verified?: boolean }) {
   const app = useApp();
   if (!app.ready) return <div className="min-h-[60vh] flex items-center justify-center text-xs text-[#62626e]">Loading…</div>;
-  if (!app.userId && !admin) {
+  if (!app.userId) {
     return (
       <Gate icon={Lock} title="Sign in required" text="Please sign in to your EventHive account to continue.">
         <Link to="/auth" className="bg-gold-gradient text-white px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-gold-glow">Sign In</Link>
+      </Gate>
+    );
+  }
+  if (admin && !app.isAdmin) {
+    return (
+      <Gate icon={ShieldAlert} title="Admin access required" text="This account is not authorized to open the admin panel. Sign in with the approved admin account.">
+        <Link to="/auth" className="bg-gold-gradient text-white px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-gold-glow">Sign in with another account</Link>
       </Gate>
     );
   }

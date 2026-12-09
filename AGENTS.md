@@ -14,5 +14,6 @@
 - Original EventHive views/components live in `src/eh/` and keep their prop APIs; routes in `src/routes/` are thin wrappers that pull props from `AppContext` — preserves the original design with minimal edits.
 - `src/eh/data/dbStore.ts` `DatabaseService` is a cache over Lovable Cloud tables so views keep synchronous reads; writes go to the DB then re-sync via window events.
 - Booking only via the `book_event` SQL function (capacity lock, duplicate check, free-only, verified-only) — never insert bookings from the client.
-- Admin role is granted only by the `claim_admin` SQL function (bcrypt passcode in `admin_settings`); never trust client flags.
+- Admin access is determined only by protected `user_roles` rows; client-side passcodes and user-editable flags never grant privileges.
+- Public signup flows must not reveal whether another person's private account identifiers are already registered; enforce uniqueness without exposing lookup results.
 - Phone OTP is generated/hashed/verified in `src/lib/auth.functions.ts` server functions and sent through the Twilio connector; `profiles.phone_verified` is server-only (trigger-protected).

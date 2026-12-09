@@ -3,10 +3,9 @@ import {
   ShieldCheck, Plus, Search, Edit3, Trash2, CheckCircle2, 
   XCircle, Users, Calendar, Ticket, MessageSquare, 
   Sparkles, Download, Upload, Eye, QrCode, Lock, 
-  Key, ArrowRight, RefreshCw, Check, Star, Filter, 
-  Layers, Clock, MapPin, AlertCircle, ExternalLink 
+  RefreshCw, Check, Star, Filter, 
+  Layers, Clock, MapPin, ExternalLink 
 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 import { DetailedEventItem, AttendeeRecord, EventFeedbackRecord, DatabaseService } from '../data/dbStore';
 import { AVAILABLE_COURSES, UserProfile } from '../data/eventsData';
 import { ScanableQrCode } from '../components/ScanableQrCode';
@@ -16,21 +15,13 @@ interface AdminPortalViewProps {
   userProfile: UserProfile;
   onNavigate: (view: 'home' | 'explore' | 'details' | 'passes' | 'profile' | 'wishlist' | 'admin') => void;
   onSelectEventForPreview?: (event: DetailedEventItem) => void;
-  onAdminGranted?: () => Promise<void>;
 }
 
 export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   userProfile,
   onNavigate,
   onSelectEventForPreview,
-  onAdminGranted,
 }) => {
-  // Security PIN gate
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(userProfile.role === 'admin');
-  useEffect(() => { setIsUnlocked(userProfile.role === 'admin'); }, [userProfile.role]);
-  const [enteredPin, setEnteredPin] = useState('');
-  const [pinError, setPinError] = useState('');
-
   // Active Tab
   const [activeTab, setActiveTab] = useState<'events' | 'users' | 'attendees' | 'scanner' | 'feedback' | 'analytics'>('events');
 
@@ -125,37 +116,8 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  const handleUnlock = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!userProfile.isLoggedIn) {
-      setPinError('Sign in with your account first, then enter the admin passcode.');
-      return;
-    }
-    const { data, error } = await supabase.rpc('claim_admin', { _passcode: enteredPin.trim() });
-    if (error || !data) {
-      setPinError('Invalid admin passcode.');
-      return;
-    }
-    setPinError('');
-    setEnteredPin('');
-    await onAdminGranted?.();
-    setIsUnlocked(true);
-    showToast('Admin Portal Unlocked successfully!');
-  };
-
   const handleLock = () => {
     onNavigate('home');
-  };
-
-  const [pcCurrent, setPcCurrent] = useState('');
-  const [pcNew, setPcNew] = useState('');
-  const handleChangePasscode = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const { data, error } = await supabase.rpc('change_admin_passcode', { _current: pcCurrent, _new: pcNew });
-    if (error) { showToast(error.message.includes('SHORT') ? 'New passcode must be at least 8 characters.' : 'Could not change passcode.'); return; }
-    if (!data) { showToast('Current passcode is incorrect.'); return; }
-    setPcCurrent(''); setPcNew('');
-    showToast('Admin passcode updated.');
   };
 
   // Open Event Creator / Editor
@@ -380,71 +342,6 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
     return matchEvt && matchQ;
   });
 
-  // If locked, render PIN Gate
-  if (!isUnlocked) {
-    return (
-      <main className="min-h-screen bg-[#fbfbf9] text-[#111116] flex items-center justify-center p-4">
-        <div className="bg-white border border-[#e8e5dc] rounded-3xl p-8 max-w-md w-full shadow-2xl text-center space-y-6">
-          <div className="w-16 h-16 rounded-2xl bg-[#fed65b]/20 border border-[#d4af37]/40 text-[#7b5800] flex items-center justify-center mx-auto">
-            <Lock className="w-8 h-8" />
-          </div>
-
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-[10px] font-bold uppercase tracking-wider text-[#b8860b] mb-2 border border-[#d4af37]/30">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Administrative Security Guard
-            </div>
-            <h2 className="font-serif text-2xl font-bold text-[#111116]">
-              Admin Portal Access
-            </h2>
-            <p className="text-xs text-[#62626e] mt-1.5 leading-relaxed">
-              Manage live campus events, upload new programs, issue free student passes, and monitor attendees.
-            </p>
-          </div>
-
-          <form onSubmit={handleUnlock} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#111116] text-left mb-1.5">
-                Admin Security Passcode / PIN
-              </label>
-              <div className="relative">
-                <input
-                  type="password"
-                  placeholder="Enter Admin Passcode"
-                  value={enteredPin}
-                  onChange={(e) => setEnteredPin(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-[#e8e5dc] text-sm focus:border-[#b8860b] outline-none font-mono"
-                  autoFocus
-                />
-                <Key className="w-4 h-4 text-[#888894] absolute right-3.5 top-3.5" />
-              </div>
-              {pinError && (
-                <p className="text-rose-600 text-[11px] text-left mt-1.5 font-medium flex items-center gap-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  {pinError}
-                </p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              className="w-full bg-gold-gradient text-white py-3 rounded-xl font-bold text-xs uppercase tracking-wider shadow-gold-glow hover:opacity-95 transition-all flex items-center justify-center gap-2"
-            >
-              <span>Unlock Admin Controls</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-
-          <div className="pt-2 border-t border-[#f4f3ef] text-center">
-            <p className="text-[11px] text-[#888894]">
-              Passcode is verified on the server. Signed-in account required.
-            </p>
-          </div>
-        </div>
-      </main>
-    );
-  }
-
   return (
     <main className="min-h-screen bg-[#fbfbf9] text-[#111116] pb-20">
       {/* Toast Alert */}
@@ -552,12 +449,6 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
               Admin Role Active
             </span>
           </div>
-
-          <form onSubmit={handleChangePasscode} className="flex flex-wrap items-end gap-2 text-xs">
-            <input type="password" required value={pcCurrent} onChange={(e) => setPcCurrent(e.target.value)} placeholder="Current passcode" className="px-3 py-2 border border-[#e8e5dc] rounded-lg outline-none focus:border-[#b8860b]" />
-            <input type="password" required minLength={8} value={pcNew} onChange={(e) => setPcNew(e.target.value)} placeholder="New passcode (8+ chars)" className="px-3 py-2 border border-[#e8e5dc] rounded-lg outline-none focus:border-[#b8860b]" />
-            <button type="submit" className="bg-[#111116] text-white px-4 py-2 rounded-lg font-bold">Change Admin Passcode</button>
-          </form>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div className="p-3.5 rounded-2xl bg-[#fbfbf9] border border-[#e8e5dc] space-y-1.5">

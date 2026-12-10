@@ -3,8 +3,8 @@ import {
   ShieldCheck, Plus, Search, Edit3, Trash2, CheckCircle2, 
   XCircle, Users, Calendar, Ticket, MessageSquare, 
   Sparkles, Download, Upload, Eye, QrCode, Lock, 
-  RefreshCw, Check, Star, Filter, 
-  Layers, Clock, MapPin, ExternalLink 
+  RefreshCw, Check, Star, Filter,
+  Layers, Clock, MapPin, ExternalLink
 } from 'lucide-react';
 import { DetailedEventItem, AttendeeRecord, EventFeedbackRecord, DatabaseService } from '../data/dbStore';
 import { AVAILABLE_COURSES, UserProfile } from '../data/eventsData';

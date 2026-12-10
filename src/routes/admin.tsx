@@ -5,7 +5,7 @@ import { RequireAuth } from '@/eh/AppShell';
 
 export const Route = createFileRoute('/admin')({
   ssr: false,
-  head: () => ({ meta: [{ title: 'Admin Portal — EventHive' }, { name: 'description', content: 'EventHive administration dashboard.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Admin Portal — EventHive' }, { property: 'og:description', content: 'EventHive administration dashboard.' }] }),
+  head: () => ({ meta: [{ title: 'Admin Portal — EventHive' }, { name: 'description', content: 'EventHive administration dashboard.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Admin Portal — EventHive' }, { property: 'og:description', content: 'EventHive administration dashboard.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
   component: () => <RequireAuth admin><Admin /></RequireAuth>,
 });
 

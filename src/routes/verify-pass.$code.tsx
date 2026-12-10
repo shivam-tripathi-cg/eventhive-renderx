@@ -5,7 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 export const Route = createFileRoute('/verify-pass/$code')({
   ssr: false,
-  head: () => ({ meta: [{ title: 'Pass Verification — EventHive' }, { name: 'description', content: 'Verify an EventHive digital entry pass.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Pass Verification — EventHive' }, { property: 'og:description', content: 'Verify an EventHive digital entry pass.' }] }),
+  head: () => ({ meta: [{ title: 'Pass Verification — EventHive' }, { name: 'description', content: 'Verify an EventHive digital entry pass.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Pass Verification — EventHive' }, { property: 'og:description', content: 'Verify an EventHive digital entry pass.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
   component: VerifyPass,
 });
 

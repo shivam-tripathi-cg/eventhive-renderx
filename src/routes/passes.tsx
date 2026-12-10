@@ -5,7 +5,7 @@ import { RequireAuth } from '@/eh/AppShell';
 
 export const Route = createFileRoute('/passes')({
   ssr: false,
-  head: () => ({ meta: [{ title: 'My Passes — EventHive' }, { name: 'description', content: 'Your digital QR entry passes for Swaminarayan University events.' }, { property: 'og:title', content: 'My Passes — EventHive' }, { property: 'og:description', content: 'Your digital QR entry passes.' }] }),
+  head: () => ({ meta: [{ title: 'My Passes — EventHive' }, { name: 'description', content: 'Your digital QR entry passes for Swaminarayan University events.' }, { property: 'og:title', content: 'My Passes — EventHive' }, { property: 'og:description', content: 'Your digital QR entry passes.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
   component: () => <RequireAuth><Passes /></RequireAuth>,
 });
 

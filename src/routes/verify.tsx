@@ -12,6 +12,8 @@ export const Route = createFileRoute('/verify')({
       { name: 'description', content: 'Verify your email address to activate your EventHive account.' },
       { property: 'og:title', content: 'Verify Your Account — EventHive' },
       { property: 'og:description', content: 'Complete email verification for EventHive.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
   }),
   component: VerifyPage,

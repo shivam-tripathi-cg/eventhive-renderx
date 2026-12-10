@@ -10,7 +10,7 @@ export const Route = createFileRoute('/events/$eventId')({
     const e = CAMPUS_EVENTS.find((x) => x.id === params.eventId);
     const title = e ? `${e.title} — EventHive` : 'Event — EventHive';
     const desc = e?.summary ?? 'Event details, schedule and passes at Swaminarayan University.';
-    return { meta: [{ title }, { name: 'description', content: desc }, { property: 'og:title', content: title }, { property: 'og:description', content: desc }] };
+    return { meta: [{ title }, { name: 'description', content: desc }, { property: 'og:title', content: title }, { property: 'og:description', content: desc }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] };
   },
   component: EventPage,
 });

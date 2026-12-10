@@ -5,7 +5,7 @@ import { RequireAuth } from '@/eh/AppShell';
 
 export const Route = createFileRoute('/profile')({
   ssr: false,
-  head: () => ({ meta: [{ title: 'My Profile — EventHive' }, { name: 'description', content: 'Manage your EventHive profile and activity.' }, { property: 'og:title', content: 'My Profile — EventHive' }, { property: 'og:description', content: 'Manage your EventHive profile and activity.' }] }),
+  head: () => ({ meta: [{ title: 'My Profile — EventHive' }, { name: 'description', content: 'Manage your EventHive profile and activity.' }, { property: 'og:title', content: 'My Profile — EventHive' }, { property: 'og:description', content: 'Manage your EventHive profile and activity.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }),
   component: () => <RequireAuth><Profile /></RequireAuth>,
 });
 

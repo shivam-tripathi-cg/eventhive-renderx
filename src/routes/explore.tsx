@@ -9,6 +9,8 @@ export const Route = createFileRoute('/explore')({
       { name: 'description', content: 'Browse cultural, tech, sports, workshop and diplomatic events at Swaminarayan University.' },
       { property: 'og:title', content: 'Explore Campus Events — EventHive' },
       { property: 'og:description', content: 'Browse and filter every upcoming event at Swaminarayan University.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
   }),
   component: Explore,

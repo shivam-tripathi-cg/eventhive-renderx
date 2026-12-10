@@ -10,6 +10,8 @@ export const Route = createFileRoute('/reset-password')({
       { name: 'description', content: 'Choose a new password for your EventHive account.' },
       { property: 'og:title', content: 'Reset Password — EventHive' },
       { property: 'og:description', content: 'Choose a new password for your EventHive account.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
   }),
   component: ResetPage,

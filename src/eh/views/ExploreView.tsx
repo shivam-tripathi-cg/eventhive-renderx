@@ -283,11 +283,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             return (
               <div
                 key={evt.id}
-                onClick={() => {
-                  onSelectEvent(evt);
-                  if (evt.id === 'thanganat-5') onNavigate('details');
-                  else onOpenClaimModal(evt);
-                }}
+                onClick={() => onSelectEvent(evt)}
                 className="group cursor-pointer bg-white border border-[#e8e5dc] rounded-3xl overflow-hidden shadow-card-elevated hover:shadow-card-3d hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between"
               >
                 <div>

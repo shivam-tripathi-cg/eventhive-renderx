@@ -38,6 +38,9 @@ interface Ctx {
   navigateView: (v: ViewName) => void;
   openEvent: (e: EventItem) => void;
   selectedEvent: EventItem | null;
+  detailEvent: EventItem | null;
+  closeEventDetails: () => void;
+  bookFromDetails: (e: EventItem) => void;
   claimEvent: EventItem | null;
   openClaim: (e: EventItem) => void;
   closeClaim: () => void;
@@ -95,6 +98,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [toast, setToast] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [detailEvent, setDetailEvent] = useState<EventItem | null>(null);
   const [claimEvent, setClaimEvent] = useState<EventItem | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -182,11 +186,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [navigate]);
 
+  // The featured main event keeps its dedicated page; every other event opens a large detail popup
+  // on the page the user is already on, so the navbar highlight stays on that page.
   const openEvent = useCallback((e: EventItem) => {
     setSelectedEvent(e);
-    navigate({ to: '/events/$eventId', params: { eventId: e.id } });
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+    if (e.id === 'thanganat-5') {
+      navigate({ to: '/events/$eventId', params: { eventId: e.id } });
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
+    } else {
+      setDetailEvent(e);
+    }
   }, [navigate]);
+
+  const closeEventDetails = useCallback(() => setDetailEvent(null), []);
 
   const requireVerified = useCallback((): boolean => {
     if (!userId) {
@@ -207,6 +219,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSelectedEvent(e);
     setClaimEvent(e);
   }, [requireVerified]);
+
+  // "Book pass" inside the detail popup: close the popup, then open the pass-booking popup.
+  const bookFromDetails = useCallback((e: EventItem) => {
+    setDetailEvent(null);
+    openClaim(e);
+  }, [openClaim]);
 
   const toggleWishlist = useCallback(async (eventId: string) => {
     if (!requireVerified() || !userId) return;
@@ -265,9 +283,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<Ctx>(() => ({
     ready, userId, userProfile, isAdmin, verification, isVerified, passes, wishlistIds, theme,
     toggleTheme: () => setTheme((t) => (t === 'light' ? 'dark' : 'light')),
-    toast, showToast, navigateView, openEvent, selectedEvent, claimEvent, openClaim, closeClaim: () => setClaimEvent(null),
+    toast, showToast, navigateView, openEvent, selectedEvent, detailEvent, closeEventDetails, bookFromDetails, claimEvent, openClaim, closeClaim: () => setClaimEvent(null),
     feedbackOpen, setFeedbackOpen, settingsOpen, setSettingsOpen, toggleWishlist, bookEvent, updateProfile, logout, refreshAll,
-  }), [ready, userId, userProfile, isAdmin, verification, isVerified, passes, wishlistIds, theme, toast, showToast, navigateView, openEvent, selectedEvent, claimEvent, openClaim, feedbackOpen, settingsOpen, toggleWishlist, bookEvent, updateProfile, logout, refreshAll]);
+  }), [ready, userId, userProfile, isAdmin, verification, isVerified, passes, wishlistIds, theme, toast, showToast, navigateView, openEvent, selectedEvent, detailEvent, closeEventDetails, bookFromDetails, claimEvent, openClaim, feedbackOpen, settingsOpen, toggleWishlist, bookEvent, updateProfile, logout, refreshAll]);
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }

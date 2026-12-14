@@ -23,7 +23,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   onSelectEventForPreview,
 }) => {
   // Active Tab
-  const [activeTab, setActiveTab] = useState<'events' | 'users' | 'attendees' | 'scanner' | 'feedback' | 'analytics'>('events');
+  const [activeTab, setActiveTab] = useState<'events' | 'users' | 'attendees' | 'feedback' | 'analytics'>('events');
 
   // Database States
   const [events, setEvents] = useState<DetailedEventItem[]>([]);
@@ -356,15 +356,15 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
       <section className="bg-gradient-to-r from-[#111116] via-[#1c1b24] to-[#252014] text-white border-b border-[#d4af37]/30 py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#d4af37]/40 text-[10px] font-bold uppercase tracking-widest text-[#fed65b]">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#d4af37]/40 text-xs font-semibold text-[#fed65b]">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Directorate of Student Affairs & Campus Security
+              Student Affairs & Campus Security
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-white">
-              CampusConnect <span className="text-[#fed65b] italic font-normal">Admin Portal</span>
+              EventHive Admin Portal
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-300 max-w-xl">
-              Master control center for event uploads, ticketing rules, complimentary passes, gate check-in scanning, and attendee directories.
+            <p className="text-sm text-neutral-300 max-w-xl leading-relaxed">
+              Manage events, ticketing rules, complimentary passes, users, attendees and feedback in one place.
             </p>
           </div>
 
@@ -400,7 +400,6 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
             { id: 'events', label: '🎪 Events Manager', count: events.length },
             { id: 'users', label: '🧑‍🎓 Users', count: null },
             { id: 'attendees', label: '👥 Attendees Directory', count: attendees.length },
-            { id: 'scanner', label: '📱 Gate QR Scanner', count: null },
             { id: 'feedback', label: '💬 Student Feedback', count: feedbackList.length },
           ].map((tab) => (
             <button
@@ -450,7 +449,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             <div className="p-3.5 rounded-2xl bg-[#fbfbf9] border border-[#e8e5dc] space-y-1.5">
               <div className="flex items-center gap-2 font-bold text-[#111116]">
                 <Calendar className="w-4 h-4 text-[#b8860b]" />
@@ -473,18 +472,8 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
 
             <div className="p-3.5 rounded-2xl bg-[#fbfbf9] border border-[#e8e5dc] space-y-1.5">
               <div className="flex items-center gap-2 font-bold text-[#111116]">
-                <QrCode className="w-4 h-4 text-[#b8860b]" />
-                <span>3. Gate QR Turnstile Scanner</span>
-              </div>
-              <p className="text-[11px] text-[#62626e] leading-relaxed">
-                Campus gates par students ke QR pass ya Roll No ko lookup karein, instant authentic verification aur check-in status toggle karein.
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-[#fbfbf9] border border-[#e8e5dc] space-y-1.5">
-              <div className="flex items-center gap-2 font-bold text-[#111116]">
                 <Users className="w-4 h-4 text-[#b8860b]" />
-                <span>4. Attendees & Feedback</span>
+                <span>3. Attendees & Feedback</span>
               </div>
               <p className="text-[11px] text-[#62626e] leading-relaxed">
                 Live attendee roster dekhein (kisne kab pass liya, payment type) aur students dwara diye gaye feedback/reviews review karein.
@@ -772,135 +761,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
           </div>
         )}
 
-        {/* ===================== TAB 3: GATE QR SCANNER ===================== */}
-        {activeTab === 'scanner' && (
-          <div className="max-w-2xl mx-auto space-y-6">
-            <div className="bg-white border border-[#e8e5dc] rounded-3xl p-6 sm:p-8 shadow-sm text-center space-y-6">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto">
-                <QrCode className="w-8 h-8" />
-              </div>
-
-              <div>
-                <h3 className="font-serif text-2xl font-bold text-[#111116]">
-                  Live Entry Gate QR Verification
-                </h3>
-                <p className="text-xs text-[#62626e] mt-1.5 max-w-md mx-auto">
-                  Scan pass with turnstile camera or enter the Student Pass ID / Roll Number below to verify legitimacy and authorize physical venue admission.
-                </p>
-              </div>
-
-              {/* Input Form */}
-              <form onSubmit={handleScanLookup} className="flex gap-2 max-w-md mx-auto">
-                <input
-                  type="text"
-                  placeholder="Enter Pass ID (e.g. SU-THANG-88421) or Roll No..."
-                  value={scanQuery}
-                  onChange={(e) => setScanQuery(e.target.value)}
-                  className="flex-1 px-4 py-2.5 text-xs sm:text-sm border border-[#e8e5dc] rounded-xl outline-none focus:border-[#b8860b] font-mono"
-                />
-                <button
-                  type="submit"
-                  className="bg-[#111116] text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-[#22222c] transition-colors"
-                >
-                  Verify
-                </button>
-              </form>
-
-              {/* Sample Fast Buttons for Demonstration */}
-              <div className="flex flex-wrap justify-center items-center gap-2 pt-2 text-[11px] text-[#888894]">
-                <span>Quick demo passes:</span>
-                {attendees.slice(0, 3).map((a) => (
-                  <button
-                    key={a.id}
-                    onClick={() => {
-                      setScanQuery(a.passId);
-                      setScanResult(a);
-                      setScanStatus('found');
-                    }}
-                    className="px-2 py-0.5 bg-[#f4f3ef] hover:bg-[#e8e5dc] rounded font-mono text-[#b8860b] font-bold"
-                  >
-                    {a.passId}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Scan Result Box */}
-            {scanStatus === 'found' && scanResult && (
-              <div className="bg-white border-2 border-emerald-500 rounded-3xl p-6 shadow-xl animate-in zoom-in-95 space-y-5">
-                <div className="flex items-center justify-between border-b pb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
-                      <CheckCircle2 className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-700">
-                        Authentication Verified
-                      </span>
-                      <h4 className="font-serif font-bold text-lg text-[#111116]">
-                        Valid Entry Pass — {scanResult.passId}
-                      </h4>
-                    </div>
-                  </div>
-
-                  <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                    scanResult.isCheckedIn ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                  }`}>
-                    {scanResult.isCheckedIn ? 'Already Checked-In' : 'Ready For Entry'}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 text-xs">
-                  <div className="p-3 bg-[#fbfbf9] rounded-xl border border-[#e8e5dc]">
-                    <span className="text-[10px] text-[#888894] uppercase block font-semibold">Student Name</span>
-                    <strong className="text-sm text-[#111116] block">{scanResult.studentName}</strong>
-                    <span className="font-mono text-[11px] text-[#62626e]">{scanResult.studentRoll}</span>
-                  </div>
-
-                  <div className="p-3 bg-[#fbfbf9] rounded-xl border border-[#e8e5dc]">
-                    <span className="text-[10px] text-[#888894] uppercase block font-semibold">Event Program</span>
-                    <strong className="text-xs text-[#111116] block line-clamp-1">{scanResult.eventTitle}</strong>
-                    <span className="text-[11px] text-[#b8860b] font-semibold">{scanResult.passType}</span>
-                  </div>
-
-                  <div className="p-3 bg-[#fbfbf9] rounded-xl border border-[#e8e5dc]">
-                    <span className="text-[10px] text-[#888894] uppercase block font-semibold">Assigned Turnstile</span>
-                    <strong className="text-xs text-[#111116] block">{scanResult.gateInfo}</strong>
-                  </div>
-
-                  <div className="p-3 bg-[#fbfbf9] rounded-xl border border-[#e8e5dc]">
-                    <span className="text-[10px] text-[#888894] uppercase block font-semibold">Seating Zone</span>
-                    <strong className="text-xs text-[#111116] block">{scanResult.seatZone}</strong>
-                  </div>
-                </div>
-
-                <div className="pt-2 flex gap-3">
-                  <button
-                    onClick={() => handleToggleAttendeeCheckIn(scanResult.id)}
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-wider shadow-md transition-colors flex items-center justify-center gap-2"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>{scanResult.isCheckedIn ? 'Reverse Check-In Status' : 'Authorize Gate Entry & Scan In'}</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {scanStatus === 'notFound' && (
-              <div className="bg-rose-50 border border-rose-200 rounded-3xl p-6 text-center text-rose-800 space-y-2">
-                <XCircle className="w-8 h-8 text-rose-600 mx-auto" />
-                <h4 className="font-bold text-sm">Pass Not Recognized in University Registry</h4>
-                <p className="text-xs text-rose-700">
-                  No ticket matched query &ldquo;{scanQuery}&rdquo;. Check for typo or counterfeit wristband.
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'users' && <AdminUsersTab notify={(m) => { setToastMsg(m); setTimeout(() => setToastMsg(null), 3500); }} />}
-
-        {/* ===================== TAB 4: STUDENT FEEDBACK ===================== */}
+        {/* ===================== TAB 3: STUDENT FEEDBACK ===================== */}
         {activeTab === 'feedback' && (
           <div className="space-y-6">
             <div className="bg-white border border-[#e8e5dc] rounded-3xl p-6 shadow-sm">

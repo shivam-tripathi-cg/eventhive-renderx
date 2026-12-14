@@ -171,53 +171,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             className="inline-flex items-center gap-2 text-xs font-semibold text-[#62626e] hover:text-[#111116] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Passes & Vault
+            Back to My Passes
           </button>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-[#d4af37]/30 text-[10px] font-bold uppercase tracking-wider text-[#b8860b]">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Official University Identity Card
-          </div>
         </div>
 
         {/* Page Title & Intro */}
         <div className="border-b border-[#e8e5dc] pb-6">
           <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#111116]">
-            Scholar Profile <span className="font-serif italic text-[#b8860b]">& University ID</span>
+            Your <span className="font-serif italic text-[#b8860b]">profile</span>
           </h1>
-          <p className="text-xs sm:text-sm text-[#62626e] mt-1 max-w-2xl">
-            Update your student credentials, enrolled academic course, uploaded photo, and review your persistent activity history on campus.
-          </p>
-
-          {/* Sub Navigation Tabs */}
-          <div className="flex items-center gap-2 mt-4 pt-2">
-            <button
-              onClick={() => setProfileTab('profile')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-                profileTab === 'profile'
-                  ? 'bg-[#111116] text-white shadow-sm'
-                  : 'bg-white border border-[#e8e5dc] text-[#62626e] hover:bg-[#f4f3ef]'
-              }`}
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Identity & Information</span>
-            </button>
-
-            <button
-              onClick={() => setProfileTab('activity')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-                profileTab === 'activity'
-                  ? 'bg-[#111116] text-white shadow-sm'
-                  : 'bg-white border border-[#e8e5dc] text-[#62626e] hover:bg-[#f4f3ef]'
-              }`}
-            >
-              <Activity className="w-3.5 h-3.5 text-[#b8860b]" />
-              <span>Activity Timeline (Saved History)</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">
-                {activityLogs.length}
-              </span>
-            </button>
-          </div>
         </div>
 
         {/* ===================== TAB 1: PROFILE EDIT FORM ===================== */}
@@ -227,7 +190,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="bg-white border border-[#e8e5dc] rounded-3xl p-6 sm:p-8 shadow-sm">
               <h2 className="text-sm font-bold uppercase tracking-wider text-[#b8860b] mb-4 flex items-center gap-2">
                 <Camera className="w-4 h-4" />
-                Profile Photo & Digital Avatar
+                Photo
               </h2>
 
               <div className="flex flex-col sm:flex-row items-center gap-6">
@@ -281,7 +244,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       className="px-4 py-2 rounded-xl bg-gold-gradient text-white text-xs font-bold uppercase tracking-wider shadow-sm hover:opacity-95 flex items-center gap-1.5"
                     >
                       <Upload className="w-3.5 h-3.5" />
-                      Upload New Photo
+                      Upload photo
                     </button>
                     {avatar && (
                       <button
@@ -293,9 +256,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                       </button>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#888894]">
-                    Photo is dynamically embossed on all your digital QR event entry passes.
-                  </p>
                 </div>
               </div>
             </div>
@@ -304,13 +264,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="bg-white border border-[#e8e5dc] rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
               <h2 className="text-sm font-bold uppercase tracking-wider text-[#b8860b] flex items-center gap-2">
                 <BookOpen className="w-4 h-4" />
-                Academic & Contact Information
+                Details
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-[#111116] mb-1">
-                    Full Legal Name
+                    Full name
                   </label>
                   <input
                     type="text"
@@ -323,7 +283,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#111116] mb-1">
-                    University Roll / GR Number
+                    Roll number
                   </label>
                   <input
                     type="text"
@@ -336,7 +296,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-[#111116] mb-1">
-                    Enrolled Academic Course / Discipline
+                    Course
                   </label>
                   <select
                     value={course}
@@ -351,7 +311,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#111116] mb-1">
-                    Institutional Email Address
+                    Email
                   </label>
                   <input
                     type="email"
@@ -364,7 +324,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#111116] mb-1">
-                    Mobile Contact Number
+                    Mobile number
                   </label>
                   <input
                     type="tel"
@@ -379,75 +339,16 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <div className="pt-4 border-t flex justify-end">
                 <button
                   type="submit"
-                  className="bg-gold-gradient text-white px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-gold-glow hover:opacity-95 flex items-center gap-2"
+                  className="bg-gold-gradient text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-gold-glow hover:opacity-95 flex items-center gap-2"
                 >
                   <Check className="w-4 h-4" />
-                  Save Profile Updates
+                  Save changes
                 </button>
               </div>
             </div>
           </form>
         )}
 
-        {/* ===================== TAB 2: ACTIVITY TIMELINE ===================== */}
-        {profileTab === 'activity' && (
-          <div className="bg-white border border-[#e8e5dc] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-[#e8e5dc]">
-              <div>
-                <h3 className="font-serif text-xl font-bold text-[#111116]">
-                  User Activity Log & History
-                </h3>
-                <p className="text-xs text-[#62626e] mt-0.5">
-                  Every interaction across passes, wishlists, and payments is timestamped and persisted.
-                </p>
-              </div>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-[#b8860b] border border-[#d4af37]/30">
-                {activityLogs.length} Events Tracked
-              </span>
-            </div>
-
-            {/* Timeline Items */}
-            <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#e8e5dc]">
-              {activityLogs.map((log) => (
-                <div key={log.id} className="relative group">
-                  {/* Dot */}
-                  <div className="absolute -left-6 top-1 w-5 h-5 rounded-full bg-white border-2 border-[#b8860b] flex items-center justify-center shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#b8860b]"></span>
-                  </div>
-
-                  <div className="p-4 bg-[#fbfbf9] rounded-2xl border border-[#e8e5dc] hover:border-[#d4af37]/60 transition-colors">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 font-bold text-xs text-[#111116]">
-                        {getActivityIcon(log.type)}
-                        <span>{log.title}</span>
-                      </div>
-                      <span className="text-[10px] text-[#888894] font-medium flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {log.timestamp}
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-[#62626e] mt-1.5 leading-relaxed">
-                      {log.description}
-                    </p>
-
-                    {log.passId && (
-                      <div className="mt-2 inline-block font-mono text-[10px] font-bold text-[#b8860b] bg-amber-50 px-2 py-0.5 rounded border border-[#d4af37]/30">
-                        Pass ID: {log.passId}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-
-              {activityLogs.length === 0 && (
-                <div className="text-center py-8 text-[#888894] text-xs">
-                  No activity logs recorded yet. Book passes or save events to build your timeline!
-                </div>
-              )}
-            </div>
-          </div>
-        )}
       </div>
     </main>
   );

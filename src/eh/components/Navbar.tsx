@@ -6,12 +6,25 @@ import {
 } from 'lucide-react';
 import { UserProfile } from '../data/eventsData';
 
+export interface NavNotification {
+  id: string;
+  title: string;
+  body: string;
+}
+
+const DISMISSED_KEY = 'eventhive_dismissed_notifications';
+const readDismissed = (): string[] => {
+  try { return JSON.parse(localStorage.getItem(DISMISSED_KEY) || '[]'); } catch { return []; }
+};
+
 interface NavbarProps {
   activeView: 'home' | 'explore' | 'details' | 'passes' | 'profile' | 'login' | 'wishlist' | 'admin';
   onNavigate: (view: 'home' | 'explore' | 'details' | 'passes' | 'profile' | 'login' | 'wishlist' | 'admin') => void;
   activePassCount: number;
   wishlistCount: number;
   userProfile: UserProfile;
+  isAdmin: boolean;
+  notifications: NavNotification[];
   onLogout: () => void;
   onOpenFeedback: () => void;
   onOpenSettings: () => void;
@@ -25,6 +38,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   activePassCount,
   wishlistCount,
   userProfile,
+  isAdmin,
+  notifications,
   onLogout,
   onOpenFeedback,
   onOpenSettings,
@@ -34,6 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
   const [notificationToast, setNotificationToast] = useState(false);
+  const [dismissed, setDismissed] = useState<string[]>(readDismissed);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notificationRef = useRef<HTMLDivElement>(null);
 
@@ -50,6 +66,17 @@ export const Navbar: React.FC<NavbarProps> = ({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  const visibleNotifications = notifications.filter((n) => !dismissed.includes(n.id));
+  const persistDismissed = (ids: string[]) => {
+    setDismissed(ids);
+    try { localStorage.setItem(DISMISSED_KEY, JSON.stringify(ids)); } catch { /* preference only */ }
+  };
+  const dismissOne = (id: string) => persistDismissed([...dismissed, id]);
+  const clearAll = () => {
+    persistDismissed([...dismissed, ...visibleNotifications.map((n) => n.id)]);
+    setNotificationToast(false);
+  };
 
   const handleNavClick = (view: 'home' | 'explore' | 'details' | 'passes' | 'profile' | 'login' | 'wishlist' | 'admin') => {
     onNavigate(view);
@@ -94,7 +121,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'home'
                 ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
-                : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
+                : 'nav-link'
             }`}
           >
             <Home className="w-3.5 h-3.5" />
@@ -106,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'explore'
                 ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
-                : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
+                : 'nav-link'
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
@@ -118,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'details'
                 ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
-                : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
+                : 'nav-link'
             }`}
           >
             <Calendar className="w-3.5 h-3.5" />
@@ -130,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 relative ${
               activeView === 'passes'
                 ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
-                : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
+                : 'nav-link'
             }`}
           >
             <Ticket className="w-3.5 h-3.5" />
@@ -147,7 +174,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'wishlist'
                 ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
-                : 'text-[#62626e] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
+                : 'nav-link'
             }`}
           >
             <Bookmark className="w-3.5 h-3.5" />
@@ -159,17 +186,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
 
-          <button
+          {isAdmin && (<button
             onClick={() => handleNavClick('admin')}
             className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'admin'
                 ? 'bg-gradient-to-r from-[#111116] to-[#2c2214] text-[#fed65b] shadow-sm border border-[#d4af37]/40'
-                : 'text-[#62626e] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
+                : 'nav-link'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#b8860b]" />
             <span>Admin</span>
-          </button>
+          </button>)}
         </nav>
 
         {/* Zone 3: Utility Controls & User Profile / Login */}
@@ -193,48 +220,54 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Conditional Rendering: If LOGGED IN -> Show Notification Bell and Account Dropdown */}
           {userProfile.isLoggedIn ? (
             <>
-              {/* Notification Bell (Dismisses automatically when mouse leaves or on outside click) */}
-              <div 
-                className="relative" 
-                ref={notificationRef}
-                onMouseLeave={() => setNotificationToast(false)}
-              >
+              {/* Notification bell: opens only on click; closes on outside click, bell click or Clear all */}
+              <div className="relative" ref={notificationRef}>
                 <button
-                  onClick={() => setNotificationToast(!notificationToast)}
-                  aria-label="Notifications"
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#e8e5dc] flex items-center justify-center text-[#2d2d34] hover:border-[#b8860b] hover:text-[#b8860b] hover:bg-[#fbfbf9] transition-colors relative"
+                  onClick={() => setNotificationToast((o) => !o)}
+                  aria-label={visibleNotifications.length ? `Notifications, ${visibleNotifications.length} unread` : 'Notifications'}
+                  aria-expanded={notificationToast}
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#e8e5dc] flex items-center justify-center text-[#2d2d34] hover:border-[#b8860b] hover:text-[#b8860b] transition-colors relative"
                   title="Notifications"
                 >
                   <Bell className="w-4 h-4" />
-                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#b8860b]"></span>
+                  {visibleNotifications.length > 0 && (
+                    <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-white" />
+                  )}
                 </button>
 
-                {/* Popover that closes when mouse leaves */}
                 {notificationToast && (
-                  <div 
-                    className="absolute right-0 mt-2 w-72 sm:w-80 p-3.5 bg-white border border-[#e8e5dc] rounded-2xl shadow-2xl text-xs z-50 animate-in fade-in duration-150"
-                    onMouseLeave={() => setNotificationToast(false)}
-                  >
-                    <div className="flex items-center justify-between pb-1.5 border-b border-[#f4f3ef]">
-                      <span className="font-bold text-[#111116] flex items-center gap-1.5">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#b8860b]" />
-                        SU Turnstile Alert
-                      </span>
-                      <button
-                        onClick={() => setNotificationToast(false)}
-                        className="p-1 rounded-md text-[#888894] hover:text-[#111116] hover:bg-[#f4f3ef]"
-                        title="Dismiss"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                    <p className="text-[#62626e] mt-2 leading-relaxed">
-                      Thanganat 5.0 gates open at 06:30 PM. Turnstile Lane B is active for RFID wristbands.
-                    </p>
-                    <div className="mt-2.5 pt-2 border-t border-[#f4f3ef] flex items-center justify-between text-[10px] text-[#888894]">
-                      <span>Swaminarayan University Security</span>
-                      <span className="text-[#b8860b] font-semibold">Auto-dismiss on mouse leave</span>
-                    </div>
+                  <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] bg-white border border-[#e8e5dc] rounded-2xl shadow-2xl z-50 overflow-hidden animate-in fade-in duration-150">
+                    <div className="px-4 py-3 border-b border-[#f4f3ef] font-bold text-sm text-[#111116]">Notifications</div>
+                    {visibleNotifications.length === 0 ? (
+                      <div className="px-4 py-8 text-center text-sm text-[#62626e]">No new notifications</div>
+                    ) : (
+                      <>
+                        <ul className="max-h-72 overflow-y-auto divide-y divide-[#f4f3ef]">
+                          {visibleNotifications.map((n) => (
+                            <li key={n.id} className="flex items-start gap-3 px-4 py-3">
+                              <span className="mt-1.5 w-2 h-2 rounded-full bg-red-500 shrink-0" />
+                              <div className="min-w-0 flex-1">
+                                <div className="text-sm font-semibold text-[#111116]">{n.title}</div>
+                                <div className="text-xs text-[#62626e] mt-0.5 break-words">{n.body}</div>
+                              </div>
+                              <button
+                                onClick={() => dismissOne(n.id)}
+                                className="p-1 rounded-md text-[#62626e] hover:text-[#111116] hover:bg-[#f4f3ef] shrink-0"
+                                aria-label="Dismiss notification"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                        <button
+                          onClick={clearAll}
+                          className="w-full px-4 py-2.5 border-t border-[#f4f3ef] text-sm font-semibold text-[#7b5800] hover:bg-[#f4f3ef] transition-colors"
+                        >
+                          Clear all
+                        </button>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -280,7 +313,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#2d2d34] hover:bg-[#f4f3ef] hover:text-[#b8860b] transition-colors text-left"
                     >
                       <User className="w-4 h-4 text-[#888894]" />
-                      <span>Profile & Academic Info</span>
+                      <span>Profile</span>
                     </button>
 
                     {/* 2. Settings Option */}
@@ -292,7 +325,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#2d2d34] hover:bg-[#f4f3ef] hover:text-[#b8860b] transition-colors text-left"
                     >
                       <Settings className="w-4 h-4 text-[#888894]" />
-                      <span>Settings & Alerts</span>
+                      <span>Settings</span>
                     </button>
 
                     {/* 3. Feedback Option */}
@@ -304,11 +337,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#2d2d34] hover:bg-[#f4f3ef] hover:text-[#b8860b] transition-colors text-left"
                     >
                       <MessageSquare className="w-4 h-4 text-[#888894]" />
-                      <span>Campus Feedback</span>
+                      <span>Feedback</span>
                     </button>
 
                     {/* 4. Admin Portal Option */}
-                    <button
+                    {isAdmin && (<button
                       onClick={() => {
                         setAccountDropdownOpen(false);
                         handleNavClick('admin');
@@ -316,24 +349,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#2d2d34] hover:bg-[#f4f3ef] hover:text-[#b8860b] transition-colors text-left"
                     >
                       <ShieldCheck className="w-4 h-4 text-[#b8860b]" />
-                      <span>Admin Portal & Security</span>
-                    </button>
-
-                    {/* 5. Theme Dark/Light Option (Interactive theme toggle) */}
-                    <button
-                      onClick={() => {
-                        onToggleTheme();
-                      }}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-[#2d2d34] hover:bg-[#f4f3ef] transition-colors text-left"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        {theme === 'dark' ? <Sun className="w-4 h-4 text-[#fed65b]" /> : <Moon className="w-4 h-4 text-[#888894]" />}
-                        <span>{theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}</span>
-                      </div>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#f4f3ef] text-[#b8860b] border border-[#e8e5dc]">
-                        {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
-                      </span>
-                    </button>
+                      <span>Admin</span>
+                    </button>)}
 
                     <div className="my-1 border-t border-[#f4f3ef]" />
 
@@ -394,7 +411,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <Compass className="w-4 h-4" />
-            Explore Campus Events
+            Explore
           </button>
 
           <button
@@ -404,7 +421,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <Calendar className="w-4 h-4" />
-            Thanganat 5.0 Gala
+            Thanganat 5.0
           </button>
 
           <button
@@ -415,10 +432,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <span className="flex items-center gap-3">
               <Ticket className="w-4 h-4" />
-              My Passes & Bookings
+              My Passes
             </span>
             <span className="text-[11px] bg-white text-[#b8860b] px-2 py-0.5 rounded-full font-bold">
-              {activePassCount} Active
+              {activePassCount}
             </span>
           </button>
 
@@ -430,7 +447,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <span className="flex items-center gap-3">
               <Bookmark className="w-4 h-4" />
-              Wishlist Saved
+              Wishlist
             </span>
             {wishlistCount > 0 && (
               <span className="text-[11px] bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-bold">
@@ -439,7 +456,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
 
-          <button
+          {isAdmin && (<button
             onClick={() => handleNavClick('admin')}
             className={`w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
               activeView === 'admin' ? 'bg-[#111116] text-[#fed65b]' : 'text-[#2d2d34] hover:bg-[#f4f3ef]'
@@ -449,10 +466,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <ShieldCheck className="w-4 h-4 text-[#b8860b]" />
               Admin Portal
             </span>
-            <span className="text-[10px] bg-amber-50 text-[#b8860b] px-2 py-0.5 rounded-full font-bold border border-[#d4af37]/30">
-              Passkey Gate
-            </span>
-          </button>
+          </button>)}
 
           {/* Theme Switcher in Mobile Drawer */}
           <button
@@ -486,7 +500,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-full flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold text-[#2d2d34] hover:bg-[#f4f3ef]"
               >
                 <MessageSquare className="w-4 h-4 text-[#888894]" />
-                Campus Feedback
+                Feedback
               </button>
               <button
                 onClick={() => {
@@ -496,7 +510,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-full flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50"
               >
                 <LogOut className="w-4 h-4" />
-                Sign Out
+                Logout
               </button>
             </div>
           ) : (
@@ -506,7 +520,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-full py-2.5 rounded-xl bg-gold-gradient text-white text-xs font-bold shadow-sm flex items-center justify-center gap-2"
               >
                 <LogIn className="w-4 h-4" />
-                Login to Portal
+                Login
               </button>
             </div>
           )}

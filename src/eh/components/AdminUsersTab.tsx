@@ -18,12 +18,13 @@ export function AdminUsersTab({ notify }: { notify: (m: string) => void }) {
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState<UserRow | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
     const { data, error } = await supabase.rpc('admin_list_users');
-    if (error) notify('Could not load users: ' + error.message);
-    setUsers((data as UserRow[]) || []);
+    setLoadError(error ? error.message : null);
+    setUsers(error ? [] : ((data as UserRow[]) || []));
     setLoading(false);
   };
   useEffect(() => { void load(); }, []);
@@ -39,8 +40,7 @@ export function AdminUsersTab({ notify }: { notify: (m: string) => void }) {
       <div className="bg-white border border-[#e8e5dc] rounded-3xl p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-[#e8e5dc]">
           <div>
-            <h2 className="font-serif text-xl font-bold">Registered Users</h2>
-            <p className="text-xs text-[#62626e]">Everyone who created an account. Click a user to see and edit their details.</p>
+            <h2 className="font-serif text-xl font-bold">Users</h2>
           </div>
           <div className="flex items-center gap-2">
             <div className="relative">
@@ -50,6 +50,12 @@ export function AdminUsersTab({ notify }: { notify: (m: string) => void }) {
             <button onClick={load} className="p-2 rounded-xl border border-[#e8e5dc] hover:bg-amber-50" aria-label="Refresh"><RefreshCw className="w-4 h-4" /></button>
           </div>
         </div>
+        {loadError && (
+          <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 px-4 py-3 text-sm flex items-center justify-between gap-3">
+            <span>Could not load users: {loadError}</span>
+            <button onClick={load} className="font-semibold underline">Retry</button>
+          </div>
+        )}
         {loading ? <p className="text-xs text-[#62626e] py-8 text-center">Loading users…</p> : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">

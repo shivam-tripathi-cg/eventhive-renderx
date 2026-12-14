@@ -113,16 +113,9 @@ export const MyPassesView: React.FC<MyPassesViewProps> = ({
           
           {/* Left Title & Kicker */}
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-[#d4af37]/30 text-[10px] font-bold uppercase tracking-wider text-[#b8860b]">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              University Credential Vault
-            </div>
             <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#111116]">
-              My Event Passes <span className="font-serif italic font-normal text-[#b8860b]">& Bookings</span>
+              My <span className="font-serif italic font-normal text-[#b8860b]">passes</span>
             </h1>
-            <p className="text-xs sm:text-sm text-[#62626e] max-w-xl">
-              All your verified digital entry QR passes, RFID gate wristband reservations, and turnstile tickets for Swaminarayan University.
-            </p>
           </div>
 
           {/* Right Student Profile Card (Dynamic with Active Profile) */}
@@ -400,55 +393,6 @@ export const MyPassesView: React.FC<MyPassesViewProps> = ({
               </div>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* 4. Gate Verification Protocols & Guidelines (Image 1.png matching) */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-16 no-print">
-        <div className="bg-white border border-[#e8e5dc] rounded-3xl p-6 sm:p-10 shadow-card-elevated">
-          <div className="max-w-2xl mb-8">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#b8860b] bg-amber-50 px-3 py-1 rounded-full border border-[#d4af37]/30">
-              Turnstile Entry Guidelines
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#111116] mt-2">
-              Fast-Track Entry Verification Guidelines
-            </h2>
-            <p className="text-xs sm:text-sm text-[#62626e] mt-1">
-              Please review the official gate protocols to ensure seamless admission without queue delays.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-5 rounded-2xl bg-[#fbfbf9] border border-[#e8e5dc] space-y-2.5">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-[#b8860b] flex items-center justify-center">
-                <CreditCard className="w-5 h-5" />
-              </div>
-              <h3 className="font-bold text-sm text-[#111116]">Physical Student ID Required</h3>
-              <p className="text-xs text-[#62626e] leading-relaxed">
-                Security turnstiles require pairing this digital pass with your physical Swaminarayan University RFID smartcard.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-[#fbfbf9] border border-[#e8e5dc] space-y-2.5">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-[#b8860b] flex items-center justify-center">
-                <Sun className="w-5 h-5" />
-              </div>
-              <h3 className="font-bold text-sm text-[#111116]">Screen Brightness at 100%</h3>
-              <p className="text-xs text-[#62626e] leading-relaxed">
-                Optical turnstile laser scanners work best when phone brightness is maxed out. Avoid cracked or tinted screen protectors.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-[#fbfbf9] border border-[#e8e5dc] space-y-2.5">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-[#b8860b] flex items-center justify-center">
-                <Clock className="w-5 h-5" />
-              </div>
-              <h3 className="font-bold text-sm text-[#111116]">Arrive 45 Mins Prior to Gala</h3>
-              <p className="text-xs text-[#62626e] leading-relaxed">
-                Security lanes for major galas like Thanganat 5.0 close strictly 15 minutes before the opening Aarti & ceremony.
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 

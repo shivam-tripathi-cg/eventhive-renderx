@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { Sparkles, Lock, ShieldAlert } from 'lucide-react';
 import { useApp } from './AppContext';
-import { Navbar } from './components/Navbar';
+import { Navbar, type NavNotification } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PassClaimModal } from './components/PassClaimModal';
 import { EventDetailsModal } from './components/EventDetailsModal';
@@ -13,6 +13,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const app = useApp();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const active = path === '/' ? 'home' : path === '/events/thanganat-5' ? 'details' : path.startsWith('/events') ? 'explore' : path.startsWith('/auth') ? 'login' : (path.slice(1).split('/')[0] || 'home');
+  const notifications: NavNotification[] = [
+    ...(app.userId && !app.isVerified
+      ? [{ id: 'verify-email', title: 'Verify your email', body: 'Confirm your email to book passes and save events.' }]
+      : []),
+    ...app.passes.map((p) => ({
+      id: `pass-${p.passId}`,
+      title: 'Pass confirmed',
+      body: `${p.eventTitle} · ${p.dateStr}, ${p.timeStr}`,
+    })),
+  ];
   return (
     <div className="min-h-screen bg-[#fbfbf9] text-[#111116] flex flex-col font-sans selection:bg-[#fed65b]/40 transition-colors duration-200">
       {app.toast && (
@@ -27,6 +37,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         activePassCount={app.passes.length}
         wishlistCount={app.wishlistIds.length}
         userProfile={app.userProfile}
+        isAdmin={app.isAdmin}
+        notifications={notifications}
         onLogout={() => void app.logout()}
         onOpenFeedback={() => (app.userId ? app.setFeedbackOpen(true) : app.navigateView('login'))}
         onOpenSettings={() => app.setSettingsOpen(true)}

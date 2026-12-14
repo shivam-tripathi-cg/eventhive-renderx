@@ -32,11 +32,8 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
               Saved Campus Gatherings
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#111116]">
-              My Wishlist <span className="font-serif italic text-[#b8860b]">({wishlistEvents.length} Saved)</span>
+              Wishlist <span className="font-serif italic text-[#b8860b]">({wishlistEvents.length})</span>
             </h1>
-            <p className="text-xs sm:text-sm text-[#62626e]">
-              Bookmarked festivals, hackathons, and symposiums you intend to attend. Claim digital entry passes before seats run out.
-            </p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -60,7 +57,7 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
               Your Wishlist is Empty
             </h3>
             <p className="text-xs text-[#62626e] max-w-xs mx-auto">
-              You haven't saved any events yet. Click the heart icon on any campus event card to bookmark it for later.
+              No saved events yet. Tap the heart on an event to save it.
             </p>
             <button
               onClick={() => onNavigate('explore')}

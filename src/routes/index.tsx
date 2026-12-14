@@ -18,5 +18,5 @@ export const Route = createFileRoute('/')({
 
 function Home() {
   const a = useApp();
-  return <HomeView onNavigate={a.navigateView} onSelectEvent={a.openEvent} onOpenClaimModal={a.openClaim} wishlistIds={a.wishlistIds} onToggleWishlist={(id) => void a.toggleWishlist(id)} />;
+  return <HomeView onNavigate={a.navigateView} onSelectEvent={a.openEvent} onOpenClaimModal={a.openClaim} wishlistIds={a.wishlistIds} onToggleWishlist={(id) => void a.toggleWishlist(id)} activePassCount={a.passes.length} />;
 }

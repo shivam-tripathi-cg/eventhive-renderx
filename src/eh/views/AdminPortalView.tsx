@@ -4,8 +4,9 @@ import {
   XCircle, Users, Calendar, Ticket, MessageSquare, 
   Sparkles, Download, Upload, Eye, QrCode, Lock, 
   RefreshCw, Check, Star, Filter,
-  Layers, Clock, MapPin, ExternalLink
+  Layers, Clock, MapPin, ExternalLink, LayoutDashboard, UserRound
 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 import { DetailedEventItem, AttendeeRecord, EventFeedbackRecord, DatabaseService } from '../data/dbStore';
 import { AVAILABLE_COURSES, UserProfile } from '../data/eventsData';
 import { ScanableQrCode } from '../components/ScanableQrCode';
@@ -23,7 +24,7 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   onSelectEventForPreview,
 }) => {
   // Active Tab
-  const [activeTab, setActiveTab] = useState<'events' | 'users' | 'attendees' | 'feedback' | 'analytics'>('events');
+  const [activeTab, setActiveTab] = useState<'overview' | 'events' | 'users' | 'attendees' | 'feedback'>('overview');
 
   // Database States
   const [events, setEvents] = useState<DetailedEventItem[]>([]);
@@ -79,6 +80,20 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   const [issueStudentPhone, setIssueStudentPhone] = useState('');
   const [issueEventId, setIssueEventId] = useState('');
   const [issuePassTier, setIssuePassTier] = useState('Admin Free Pass');
+
+  // Registered users count for the overview (read-only call to the existing admin function)
+  const [usersCount, setUsersCount] = useState<number | null>(null);
+  const [usersError, setUsersError] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { data, error } = await supabase.rpc('admin_list_users');
+      if (cancelled) return;
+      if (error) { setUsersError(error.message); setUsersCount(null); }
+      else { setUsersError(null); setUsersCount((data as unknown[] | null)?.length ?? 0); }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   // Scanner Tool State
   const [scanQuery, setScanQuery] = useState('');
@@ -352,137 +367,162 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
         </div>
       )}
 
-      {/* Admin Top Header Banner */}
-      <section className="bg-gradient-to-r from-[#111116] via-[#1c1b24] to-[#252014] text-white border-b border-[#d4af37]/30 py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-[#d4af37]/40 text-xs font-semibold text-[#fed65b]">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Student Affairs & Campus Security
-            </div>
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-white">
-              EventHive Admin Portal
-            </h1>
-            <p className="text-sm text-neutral-300 max-w-xl leading-relaxed">
-              Manage events, ticketing rules, complimentary passes, users, attendees and feedback in one place.
-            </p>
+      {/* Admin Header */}
+      <section className="bg-[#111116] text-white border-b border-[#d4af37]/30 pt-7 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white">EventHive Admin</h1>
+            <p className="text-sm text-neutral-400 mt-0.5">Events, users and passes</p>
           </div>
-
-          {/* Quick Actions & Lock */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               onClick={handleOpenCreateEvent}
-              className="bg-gold-gradient text-white px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-gold-glow hover:opacity-95 transition-all flex items-center gap-2"
+              className="bg-gold-gradient text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-gold-glow hover:opacity-95 transition-all flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
-              <span>Upload New Event</span>
+              <span>New event</span>
             </button>
             <button
               onClick={() => handleOpenIssuePass()}
-              className="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1.5"
+              className="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-colors flex items-center gap-2"
             >
               <Ticket className="w-4 h-4 text-[#fed65b]" />
-              <span>Grant Free Pass</span>
+              <span>Free pass</span>
             </button>
             <button
               onClick={handleLock}
               className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-neutral-300 hover:text-white transition-colors"
-              title="Lock Admin Mode"
+              title="Lock admin"
+              aria-label="Lock admin"
             >
               <Lock className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Admin Navigation Pills */}
-        <div className="max-w-[1440px] mx-auto mt-6 pt-4 border-t border-white/10 flex items-center gap-2 overflow-x-auto pb-1">
-          {[
-            { id: 'events', label: '🎪 Events Manager', count: events.length },
-            { id: 'users', label: '🧑‍🎓 Users', count: null },
-            { id: 'attendees', label: '👥 Attendees Directory', count: attendees.length },
-            { id: 'feedback', label: '💬 Student Feedback', count: feedbackList.length },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 ${
-                activeTab === tab.id
-                  ? 'bg-white text-[#111116] shadow-md'
-                  : 'text-neutral-300 hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              <span>{tab.label}</span>
-              {tab.count !== null && (
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                  activeTab === tab.id ? 'bg-amber-100 text-amber-900 font-extrabold' : 'bg-white/20 text-white'
-                }`}>
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          ))}
+        {/* Tabs */}
+        <div className="max-w-[1440px] mx-auto mt-6 flex items-center gap-1 overflow-x-auto no-scrollbar">
+          {([
+            { id: 'overview', label: 'Overview', icon: LayoutDashboard, count: null },
+            { id: 'events', label: 'Events', icon: Calendar, count: events.length },
+            { id: 'users', label: 'Users', icon: UserRound, count: usersCount },
+            { id: 'attendees', label: 'Attendees', icon: Users, count: attendees.length },
+            { id: 'feedback', label: 'Feedback', icon: MessageSquare, count: feedbackList.length },
+          ] as const).map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-3 text-sm font-semibold flex items-center gap-2 shrink-0 border-b-2 transition-colors ${
+                  active ? 'border-[#fed65b] text-white' : 'border-transparent text-neutral-400 hover:text-white'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{tab.label}</span>
+                {tab.count !== null && (
+                  <span className={`px-1.5 rounded-full text-[11px] ${active ? 'bg-[#fed65b] text-[#111116] font-bold' : 'bg-white/15 text-neutral-200'}`}>
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </section>
 
       {/* Main Admin Content Container */}
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-        
-        {/* Admin Capabilities & Control Center Guide Banner */}
-        <div className="bg-white border border-[#e8e5dc] rounded-3xl p-5 sm:p-6 mb-8 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f4f3ef] pb-4 mb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-amber-50 border border-[#d4af37]/40 flex items-center justify-center text-[#b8860b]">
-                <Sparkles className="w-5 h-5" />
+
+        {/* ===================== OVERVIEW ===================== */}
+        {activeTab === 'overview' && (() => {
+          const checkedIn = attendees.filter((a) => a.isCheckedIn).length;
+          const avgRating = feedbackList.length
+            ? (feedbackList.reduce((sum, f) => sum + f.rating, 0) / feedbackList.length).toFixed(1)
+            : '—';
+          const stats = [
+            { label: 'Events', value: events.length, icon: Calendar, tab: 'events' as const },
+            { label: 'Users', value: usersCount ?? '—', icon: UserRound, tab: 'users' as const },
+            { label: 'Passes issued', value: attendees.length, icon: Ticket, tab: 'attendees' as const },
+            { label: 'Checked in', value: checkedIn, icon: CheckCircle2, tab: 'attendees' as const },
+            { label: 'Avg. rating', value: avgRating, icon: Star, tab: 'feedback' as const },
+          ];
+          const recent = [...attendees]
+            .sort((x, y) => new Date(y.bookingDate).getTime() - new Date(x.bookingDate).getTime())
+            .slice(0, 6);
+          return (
+            <div className="space-y-6">
+              {usersError && (
+                <div className="rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 px-4 py-3 text-sm">
+                  User list could not be loaded: {usersError}
+                </div>
+              )}
+              <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                {stats.map((st) => {
+                  const Icon = st.icon;
+                  return (
+                    <button
+                      key={st.label}
+                      onClick={() => setActiveTab(st.tab)}
+                      className="text-left bg-white border border-[#e8e5dc] rounded-2xl p-4 shadow-sm hover:border-[#d4af37] hover:shadow-md transition-all"
+                    >
+                      <Icon className="w-4 h-4 text-[#b8860b]" />
+                      <div className="font-serif text-3xl font-bold tabular-nums mt-2 text-[#111116]">{st.value}</div>
+                      <div className="text-xs text-[#62626e] mt-0.5">{st.label}</div>
+                    </button>
+                  );
+                })}
               </div>
-              <div>
-                <h3 className="font-serif font-bold text-base sm:text-lg text-[#111116]">
-                  Admin Capabilities & Power Center (एडमिन क्या-क्या कर सकते हैं)
-                </h3>
-                <p className="text-xs text-[#62626e]">
-                  Swaminarayan University EventHive Complete Operational Capabilities
-                </p>
+
+              <div className="grid lg:grid-cols-5 gap-6">
+                <div className="lg:col-span-3 bg-white border border-[#e8e5dc] rounded-2xl p-5 shadow-sm">
+                  <h2 className="font-serif text-lg font-bold mb-3">Events</h2>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead className="text-left text-xs text-[#62626e]">
+                        <tr><th className="py-2 pr-3 font-semibold">Event</th><th className="pr-3 font-semibold">Date</th><th className="pr-3 font-semibold text-right">Passes</th><th className="font-semibold text-right">Checked in</th></tr>
+                      </thead>
+                      <tbody>
+                        {events.map((ev) => {
+                          const list = attendees.filter((a) => a.eventId === ev.id);
+                          return (
+                            <tr key={ev.id} className="border-t border-[#f4f3ef]">
+                              <td className="py-2.5 pr-3 font-semibold text-[#111116]">{ev.title}</td>
+                              <td className="pr-3 text-[#62626e] whitespace-nowrap">{ev.dateStr}</td>
+                              <td className="pr-3 text-right tabular-nums">{list.length}</td>
+                              <td className="text-right tabular-nums">{list.filter((a) => a.isCheckedIn).length}</td>
+                            </tr>
+                          );
+                        })}
+                        {!events.length && <tr><td colSpan={4} className="py-6 text-center text-[#62626e]">No events yet.</td></tr>}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-2 bg-white border border-[#e8e5dc] rounded-2xl p-5 shadow-sm">
+                  <h2 className="font-serif text-lg font-bold mb-3">Recent passes</h2>
+                  <ul className="space-y-2.5">
+                    {recent.map((a) => (
+                      <li key={a.id} className="flex items-center justify-between gap-3 text-sm">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[#111116] truncate">{a.studentName}</div>
+                          <div className="text-xs text-[#62626e] truncate">{a.eventTitle}</div>
+                        </div>
+                        <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full ${a.isCheckedIn ? 'bg-emerald-50 text-emerald-700' : 'bg-[#f4f3ef] text-[#62626e]'}`}>
+                          {a.isCheckedIn ? 'Checked in' : 'Booked'}
+                        </span>
+                      </li>
+                    ))}
+                    {!recent.length && <li className="py-6 text-center text-sm text-[#62626e]">No passes yet.</li>}
+                  </ul>
+                </div>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-[10px] font-bold text-[#15803d] border border-emerald-200">
-              <Check className="w-3.5 h-3.5" />
-              Admin Role Active
-            </span>
-          </div>
+          );
+        })()}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-            <div className="p-3.5 rounded-2xl bg-[#fbfbf9] border border-[#e8e5dc] space-y-1.5">
-              <div className="flex items-center gap-2 font-bold text-[#111116]">
-                <Calendar className="w-4 h-4 text-[#b8860b]" />
-                <span>1. Event Upload & Editor</span>
-              </div>
-              <p className="text-[11px] text-[#62626e] leading-relaxed">
-                Naye event upload karein, photo/banner lagayein, category, date/time, venue, rules, perks, aur Free vs Paid UPI ticket customize karein.
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-[#fbfbf9] border border-[#e8e5dc] space-y-1.5">
-              <div className="flex items-center gap-2 font-bold text-[#111116]">
-                <Ticket className="w-4 h-4 text-[#b8860b]" />
-                <span>2. Grant Free Passes</span>
-              </div>
-              <p className="text-[11px] text-[#62626e] leading-relaxed">
-                Kisi bhi scholar/student ko unke Roll No par complimentary VIP free pass issue karein, instant unique QR code generate ho jata hai.
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-[#fbfbf9] border border-[#e8e5dc] space-y-1.5">
-              <div className="flex items-center gap-2 font-bold text-[#111116]">
-                <Users className="w-4 h-4 text-[#b8860b]" />
-                <span>3. Attendees & Feedback</span>
-              </div>
-              <p className="text-[11px] text-[#62626e] leading-relaxed">
-                Live attendee roster dekhein (kisne kab pass liya, payment type) aur students dwara diye gaye feedback/reviews review karein.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* ===================== TAB 1: EVENTS MANAGER ===================== */}
         {activeTab === 'events' && (
           <div className="space-y-6">
             {/* Search and Category Filter Toolbar */}

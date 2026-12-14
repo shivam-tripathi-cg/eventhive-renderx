@@ -38,12 +38,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const flagshipEvents = eventsList.slice(0, 4);
 
   const handleEventClick = (event: EventItem) => {
+    // Featured event -> its page; every other event -> detail popup (both handled by onSelectEvent)
     onSelectEvent(event);
-    if (event.id === 'thanganat-5') {
-      onNavigate('details');
-    } else {
-      onOpenClaimModal(event);
-    }
   };
 
   return (

@@ -136,10 +136,7 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
                   {/* Actions */}
                   <div className="flex items-center gap-2 pt-2">
                     <button
-                      onClick={() => {
-                        onSelectEvent(evt);
-                        onNavigate('details');
-                      }}
+                      onClick={() => onSelectEvent(evt)}
                       className="flex-1 py-2 px-3 rounded-xl border border-[#e8e5dc] text-xs font-semibold text-[#111116] hover:bg-[#f4f3ef] transition-colors text-center"
                     >
                       View Details

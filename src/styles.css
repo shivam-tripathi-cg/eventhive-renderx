@@ -418,9 +418,14 @@
   animation: ehShine 4s linear infinite;
 }
 @keyframes ehShine { from { background-position: 0% 0; } to { background-position: 200% 0; } }
-.glow-card { position: relative; border-radius: 1.5rem; padding: 2px; background: conic-gradient(from var(--ang, 0deg), #fed65b, #b8860b, #fff3c4, #d4af37, #fed65b); animation: ehSpin 6s linear infinite; box-shadow: 0 18px 50px -18px rgba(184,134,11,.55); }
-@property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-@keyframes ehSpin { to { --ang: 360deg; } }
+.glow-card { position: relative; overflow: hidden; border-radius: 1.5rem; padding: 2px; box-shadow: 0 18px 50px -18px rgba(184,134,11,.55); isolation: isolate; }
+.glow-card::before { content: ''; position: absolute; inset: -60%; z-index: -1; background: conic-gradient(#fed65b, #b8860b, #fff3c4, #d4af37, #fed65b); animation: ehSpin 7s linear infinite; will-change: transform; }
+@keyframes ehSpin { to { transform: rotate(360deg); } }
+
+/* Floating website-themed icons in the hero */
+.float-icon { align-items: center; justify-content: center; color: #b8860b; opacity: 0.28; animation: ehBob var(--dur, 10s) ease-in-out infinite; animation-delay: var(--delay, 0s); filter: drop-shadow(0 6px 10px rgba(184,134,11,0.25)); }
+.dark .float-icon { color: #fed65b; opacity: 0.22; }
+@keyframes ehBob { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-22px) rotate(8deg); } }
 
 /* ===== Loader ===== */
 .eh-loader { display: flex; gap: 8px; }
@@ -430,7 +435,7 @@
 @keyframes ehBounce { 0%,80%,100% { transform: translateY(0) scale(.85); opacity: .5; } 40% { transform: translateY(-12px) scale(1.1); opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-blob, .hero-bg::before, .hl-title, .glow-card, .eh-loader span { animation: none !important; }
+  .hero-blob, .hero-bg::before, .hl-title, .glow-card::before, .eh-loader span, .float-icon { animation: none !important; }
   .anim-up, .anim-word { animation: none !important; opacity: 1 !important; }
 }
 
@@ -442,6 +447,30 @@
 .dark .hover\:bg-rose-50:hover, .dark .hover\:bg-red-50:hover { background-color: rgba(244, 63, 94, 0.16) !important; }
 .dark .hover\:text-\[\#b8860b\]:hover { color: #fed65b !important; }
 .dark .text-\[\#7b5800\] { color: #fed65b !important; }
+
+
+/* Dark theme: tinted surfaces, translucent whites and accent text that stayed light */
+.dark .bg-amber-50, .dark .bg-amber-100 { background-color: rgba(212, 175, 55, 0.14) !important; }
+.dark .bg-amber-50\/60 { background-color: rgba(212, 175, 55, 0.10) !important; }
+.dark .bg-rose-50, .dark .bg-red-50 { background-color: rgba(244, 63, 94, 0.14) !important; }
+.dark .bg-emerald-50, .dark .bg-green-50 { background-color: rgba(34, 197, 94, 0.14) !important; }
+.dark .bg-blue-50, .dark .bg-sky-50 { background-color: rgba(59, 130, 246, 0.14) !important; }
+.dark .bg-white\/90 { background-color: rgba(26, 26, 39, 0.92) !important; }
+.dark .bg-white\/70 { background-color: rgba(26, 26, 39, 0.75) !important; }
+.dark .bg-\[\#fbf8ee\], .dark .bg-\[\#fbf3d6\], .dark .bg-\[\#f4efd9\] { background-color: #232034 !important; }
+.dark .border-amber-200, .dark .border-amber-200\/60, .dark .border-amber-100 { border-color: rgba(212, 175, 55, 0.3) !important; }
+.dark .border-rose-200, .dark .border-red-200 { border-color: rgba(244, 63, 94, 0.35) !important; }
+.dark .border-emerald-200 { border-color: rgba(34, 197, 94, 0.35) !important; }
+.dark .text-\[\#3d3d47\] { color: #d1d1dc !important; }
+.dark .text-\[\#888894\] { color: #a5a5b4 !important; }
+.dark .text-amber-800, .dark .text-amber-900, .dark .text-amber-700 { color: #fed65b !important; }
+.dark .text-rose-700, .dark .text-rose-800, .dark .text-red-700 { color: #fda4af !important; }
+.dark .text-emerald-700, .dark .text-emerald-800, .dark .text-\[\#15803d\] { color: #86efac !important; }
+.dark .text-neutral-900, .dark .text-slate-900 { color: #f4f4f8 !important; }
+.dark .pass-mid { background: linear-gradient(180deg, #1d1d2c, #161622) !important; }
+.dark .hero-card { background: linear-gradient(180deg, #202033, #181826) !important; border-color: #34344a !important; }
+.dark .hero-card .hc-text { color: #d1d1dc !important; }
+.dark .hero-card .hc-num { color: #5b5230 !important; }
 
 /* Print Optimization for Event Passes */
 @media print {

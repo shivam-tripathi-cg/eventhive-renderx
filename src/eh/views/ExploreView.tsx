@@ -113,7 +113,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </div>
 
         {/* Category Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pt-6 pb-2 no-scrollbar">
+        <div className="flex items-center gap-2 overflow-x-auto pt-5 pb-1 no-scrollbar">
           {[
             { id: 'all', label: 'All' },
             { id: 'cultural', label: 'Cultural' },
@@ -143,8 +143,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       </section>
 
       {/* Events grid */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-        <div className="flex items-center justify-between mb-6">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-3">
+        <div className="flex items-center justify-between mb-5">
           <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#111116]">Upcoming events</h2>
           <span className="text-sm text-[#62626e]">{filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}</span>
         </div>
@@ -205,15 +205,26 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         {loaded && filteredEvents.length === 0 && (
           <p className="text-sm text-[#62626e] py-12 text-center">No events match your search.</p>
         )}
-        {filteredEvents.length > visibleCount && (
-          <div className="mt-8 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-              className="px-6 py-2.5 rounded-full border border-[#d4af37] text-sm font-bold text-[#7b5800] hover:bg-[#fbf3d6] transition-colors"
-            >
-              View more
-            </button>
+        {(filteredEvents.length > visibleCount || visibleCount > PAGE_SIZE) && (
+          <div className="mt-8 flex justify-center gap-3">
+            {filteredEvents.length > visibleCount && (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                className="px-6 py-2.5 rounded-full border border-[#d4af37] text-sm font-bold text-[#7b5800] hover:bg-[#fbf3d6] transition-colors"
+              >
+                View more
+              </button>
+            )}
+            {visibleCount > PAGE_SIZE && (
+              <button
+                type="button"
+                onClick={() => { setVisibleCount(PAGE_SIZE); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className="px-6 py-2.5 rounded-full border border-[#e8e5dc] text-sm font-bold text-[#2d2d34] hover:bg-[#f4f3ef] transition-colors"
+              >
+                View less
+              </button>
+            )}
           </div>
         )}
       </section>
@@ -226,17 +237,27 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             <h2 className="font-serif text-2xl font-bold text-[#111116] mt-1">Concluded Past Highlights</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {CONCLUDED_EVENTS.map((c) => (
-              <div key={c.id} className="p-5 rounded-2xl bg-white border border-[#e8e5dc] shadow-sm space-y-2">
-                <span className="text-[10px] font-mono text-[#b8860b] font-bold">{c.dateLabel}</span>
-                <h4 className="font-bold text-sm text-[#111116]">{c.title}</h4>
-                <p className="text-xs text-[#62626e] leading-relaxed">{c.desc}</p>
-                <div className="pt-2 text-[11px] font-semibold text-[#15803d] flex items-center gap-1">
+              <article key={c.id} className="bg-white border border-[#e8e5dc] rounded-2xl overflow-hidden shadow-sm flex flex-col">
+                <div className={`relative h-44 bg-gradient-to-br ${c.gradient} text-white overflow-hidden`}>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                  <span className="absolute top-3.5 left-3.5 z-10 bg-white text-[#111116] px-2.5 py-1.5 rounded-xl text-xs font-bold shadow-sm">
+                    {c.dateLabel.replace('Concluded ', '')}
+                  </span>
+                  <span className="absolute bottom-3 left-3.5 z-10 text-xs font-semibold px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm border border-white/20">
+                    {c.category}
+                  </span>
+                </div>
+                <div className="p-5 flex-1 flex flex-col gap-2">
+                  <h3 className="font-serif text-lg font-bold text-[#111116] leading-snug">{c.title}</h3>
+                  <p className="text-sm text-[#62626e] line-clamp-2 leading-relaxed">{c.desc}</p>
+                </div>
+                <div className="px-5 py-3 border-t border-[#f4f3ef] flex items-center gap-1.5 text-xs font-semibold text-[#15803d]">
                   <Check className="w-3.5 h-3.5" />
                   <span>{c.badge}</span>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>

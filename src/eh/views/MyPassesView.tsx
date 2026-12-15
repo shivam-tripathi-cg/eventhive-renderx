@@ -116,100 +116,11 @@ export const MyPassesView: React.FC<MyPassesViewProps> = ({
             <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#111116]">
               My <span className="font-serif italic font-normal text-[#b8860b]">passes</span>
             </h1>
+            <p className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-[#d4af37]/40 text-sm text-[#7b5800] font-medium">
+              <Ticket className="w-4 h-4" /> Your booked passes, ready to scan at the gate.
+            </p>
           </div>
 
-          {/* Right Student Profile Card (Dynamic with Active Profile) */}
-          <div className="bg-white border border-[#e8e5dc] rounded-2xl p-4 sm:p-5 pr-20 sm:pr-5 shadow-card-elevated hover:shadow-card-3d transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative">
-            <span className="absolute top-3 right-3 text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-[#15803d] border border-emerald-200">
-              Verified Scholar
-            </span>
-
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl overflow-hidden bg-gradient-to-br from-[#fed65b] to-[#d4af37] border border-[#d4af37] flex items-center justify-center text-[#745c00] font-bold text-sm sm:text-base shadow-sm shrink-0">
-                {userProfile.avatar ? (
-                  <img src={userProfile.avatar} alt="Profile" className="w-full h-full object-cover" />
-                ) : (
-                  userProfile.name.split(' ').map(n => n[0]).slice(0, 2).join('')
-                )}
-              </div>
-
-              <div className="space-y-0.5 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-sm text-[#111116] truncate">{userProfile.name}</span>
-                </div>
-                <div className="text-xs text-[#62626e] font-mono">
-                  {userProfile.rollNumber}
-                </div>
-                <div className="text-[11px] text-[#b8860b] font-medium truncate max-w-[200px]">
-                  {userProfile.course}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-2 sm:pt-0 sm:border-l sm:border-[#f4f3ef] sm:pl-4">
-              <button
-                onClick={() => onNavigate('profile')}
-                className="px-3 py-1.5 rounded-xl border border-[#e8e5dc] bg-[#fbfbf9] hover:border-[#b8860b] text-xs font-semibold text-[#111116] flex items-center gap-1.5 transition-colors shadow-sm"
-              >
-                <User className="w-3.5 h-3.5 text-[#b8860b]" />
-                Edit Profile
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* 2. Filter & Utility Tabs */}
-        <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1.5 no-scrollbar w-full sm:w-auto">
-            <button
-              onClick={() => setActiveTab('active')}
-              className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeTab === 'active'
-                  ? 'bg-gold-gradient text-white shadow-gold-glow'
-                  : 'bg-white border border-[#e8e5dc] text-[#2d2d34] hover:border-[#b8860b]'
-              }`}
-            >
-              Active Passes
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white font-mono">
-                {passes.length}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('past')}
-              className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeTab === 'past'
-                  ? 'bg-gold-gradient text-white shadow-gold-glow'
-                  : 'bg-white border border-[#e8e5dc] text-[#2d2d34] hover:border-[#b8860b]'
-              }`}
-            >
-              Past Attended
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#f4f3ef] text-[#62626e] font-mono">
-                2
-              </span>
-            </button>
-
-            <button
-              onClick={() => onNavigate('wishlist')}
-              className="px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 bg-white border border-[#e8e5dc] text-[#2d2d34] hover:border-[#b8860b]"
-            >
-              Saved in Wishlist
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-50 text-[#b8860b] font-mono">
-                ★
-              </span>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onRefreshPasses}
-              aria-label="Refresh credentials"
-              className="p-2 rounded-xl border border-[#e8e5dc] bg-white text-[#62626e] hover:border-[#b8860b] hover:text-[#b8860b] transition-colors shadow-sm"
-              title="Sync passes"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-            </button>
-          </div>
         </div>
       </section>
 
@@ -263,7 +174,7 @@ export const MyPassesView: React.FC<MyPassesViewProps> = ({
               </div>
 
               {/* MIDDLE SECTION: STUDENT CREDENTIALS PRINTED DYNAMICALLY FROM ACTIVE ACCOUNT */}
-              <div className="p-4 sm:p-5 bg-gradient-to-b from-[#fdfaf0] to-[#ffffff] border-b border-dashed border-[#e8e5dc] space-y-3 relative">
+              <div className="pass-mid p-4 sm:p-5 bg-gradient-to-b from-[#fdfaf0] to-[#ffffff] border-b border-dashed border-[#e8e5dc] space-y-3 relative">
                 
                 {/* Left & Right Perforation Cutouts */}
                 <div className="ticket-notch-left" />

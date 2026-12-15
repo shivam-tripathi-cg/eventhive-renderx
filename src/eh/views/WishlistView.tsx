@@ -27,13 +27,13 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#e8e5dc] pb-6">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-[10px] font-bold uppercase tracking-wider text-rose-700">
-              <Heart className="w-3.5 h-3.5 fill-rose-600 text-rose-600" />
-              Saved Campus Gatherings
-            </div>
+            
             <h1 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-[#111116]">
               Wishlist <span className="font-serif italic text-[#b8860b]">({wishlistEvents.length})</span>
             </h1>
+            <p className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700 font-medium mt-3">
+              <Heart className="w-4 h-4 fill-rose-600 text-rose-600" /> Saved campus gatherings, all in one place.
+            </p>
           </div>
 
           <div className="flex items-center gap-2">

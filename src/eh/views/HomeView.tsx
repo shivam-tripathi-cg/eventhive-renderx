@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Ticket, Bookmark, Clock, MapPin, Users, Heart, ArrowRight, CalendarClock } from 'lucide-react';
+import { Compass, Ticket, QrCode, ScanLine, Clock, MapPin, Users, Heart, ArrowRight, Sparkles } from 'lucide-react';
+import { Loader } from '../components/Loader';
 import { EventItem } from '../data/eventsData';
 import { DatabaseService } from '../data/dbStore';
 
@@ -25,8 +26,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const [eventsList, setEventsList] = useState<EventItem[]>(() => DatabaseService.getEvents());
 
+  const [loaded, setLoaded] = useState<boolean>(() => DatabaseService.hasLoadedEvents());
+
   useEffect(() => {
-    const handleDbUpdate = () => setEventsList(DatabaseService.getEvents());
+    const handleDbUpdate = () => { setEventsList(DatabaseService.getEvents()); setLoaded(DatabaseService.hasLoadedEvents()); };
     window.addEventListener('eventhive_db_updated', handleDbUpdate);
     return () => window.removeEventListener('eventhive_db_updated', handleDbUpdate);
   }, []);
@@ -34,86 +37,85 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const featured = eventsList.find((e) => e.id === FEATURED_ID);
   const others = eventsList.filter((e) => e.id !== FEATURED_ID);
   const upcoming = others.slice(0, 4);
-  const nextEvent = eventsList[0];
-
   const openFeatured = () => (featured ? onNavigate('details') : undefined);
 
-  const summaryCards = [
-    {
-      key: 'events',
-      icon: Calendar,
-      value: String(eventsList.length),
-      label: 'Upcoming events',
-      onClick: () => onNavigate('explore'),
-    },
-    {
-      key: 'passes',
-      icon: Ticket,
-      value: String(activePassCount),
-      label: 'Your passes',
-      onClick: () => onNavigate('passes'),
-    },
-    {
-      key: 'saved',
-      icon: Bookmark,
-      value: String(wishlistIds.length),
-      label: 'Saved events',
-      onClick: () => onNavigate('wishlist'),
-    },
-    {
-      key: 'next',
-      icon: CalendarClock,
-      value: nextEvent ? `${nextEvent.shortDate.month} ${nextEvent.shortDate.day}` : '—',
-      label: nextEvent ? nextEvent.title : 'Next event',
-      onClick: () => (nextEvent ? onSelectEvent(nextEvent) : onNavigate('explore')),
-    },
+  const steps = [
+    { key: 'discover', icon: Compass, title: 'Discover', text: 'Find fests, workshops and matches happening on campus.', onClick: () => onNavigate('explore') },
+    { key: 'book', icon: Ticket, title: 'Book', text: 'Pick Normal or Premium and get your free pass in a tap.', onClick: () => onNavigate('explore') },
+    { key: 'qr', icon: QrCode, title: 'Get your QR', text: 'Your pass is saved in My Passes, ready on your phone.', onClick: () => onNavigate('passes') },
+    { key: 'enter', icon: ScanLine, title: 'Walk in', text: 'Show the QR at the gate. A quick scan and you are in.', onClick: () => onNavigate('passes') },
   ];
+  const headline = ["Discover", "what's", "happening", "on", "campus"];
 
   return (
     <main className="min-h-screen bg-[#fbfbf9] text-[#111116] pb-14">
       {/* Hero */}
-      <section className="pt-10 pb-10 md:pt-14 md:pb-12 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto text-center">
-        <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#111116] max-w-3xl mx-auto leading-[1.15]">
-          Discover what&apos;s <span className="italic font-normal text-[#b8860b]">happening</span> on campus
-        </h1>
-        <p className="mt-4 text-sm sm:text-base text-[#62626e] max-w-xl mx-auto">
-          Browse events and book your QR entry pass.
-        </p>
-
-        <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
-          {summaryCards.map((c) => {
-            const Icon = c.icon;
-            return (
-              <button
-                key={c.key}
-                type="button"
-                onClick={c.onClick}
-                className="group text-left bg-white border border-[#e8e5dc] rounded-2xl p-4 shadow-sm hover:border-[#d4af37] hover:shadow-md hover:-translate-y-0.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
+      <section className="relative isolate pt-12 pb-12 md:pt-16 md:pb-14 px-4 sm:px-6 lg:px-8">
+        <div className="hero-bg" aria-hidden>
+          <span className="hero-blob b1" />
+          <span className="hero-blob b2" />
+          <span className="hero-blob b3" />
+        </div>
+        <div className="relative z-10 max-w-[1440px] mx-auto text-center">
+          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#111116] max-w-3xl mx-auto leading-[1.15]" style={{ perspective: '600px' }}>
+            {headline.map((w, i) => (
+              <span
+                key={w + i}
+                className={`anim-word mr-[0.28em] ${w === 'happening' ? 'italic font-normal text-[#b8860b]' : ''}`}
+                style={{ ['--d' as string]: `${150 + i * 110}ms` }}
               >
-                <Icon className="w-4 h-4 text-[#b8860b]" />
-                <div className="font-serif text-2xl sm:text-3xl font-bold text-[#111116] tabular-nums mt-2 leading-none">
-                  {c.value}
-                </div>
-                <div className="text-xs text-[#62626e] mt-1.5 truncate group-hover:text-[#7b5800] transition-colors">{c.label}</div>
-              </button>
-            );
-          })}
+                {w}
+              </span>
+            ))}
+          </h1>
+          <p className="anim-up mt-5 text-base sm:text-lg text-[#3d3d47] max-w-2xl mx-auto leading-relaxed" style={{ ['--d' as string]: '800ms' }}>
+            EventHive is your campus event hub. Browse what&apos;s on, book a free QR pass in seconds and walk in with a quick scan.
+          </p>
+          <p className="anim-up mt-2 font-serif italic text-lg sm:text-xl text-[#7b5800]" style={{ ['--d' as string]: '1000ms' }}>
+            Find it. Book it. Walk in.
+          </p>
+
+          <div className="mt-9 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-5xl mx-auto">
+            {steps.map((c, i) => {
+              const Icon = c.icon;
+              return (
+                <button
+                  key={c.key}
+                  type="button"
+                  onClick={c.onClick}
+                  className="anim-up group text-left bg-white/90 backdrop-blur border border-[#e8e5dc] rounded-2xl p-4 shadow-sm hover:border-[#d4af37] hover:shadow-card-3d hover:-translate-y-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37]"
+                  style={{ ['--d' as string]: `${1150 + i * 120}ms` }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="w-9 h-9 rounded-xl bg-gold-gradient text-white flex items-center justify-center shadow-gold-glow">
+                      <Icon className="w-4.5 h-4.5" />
+                    </span>
+                    <span className="font-serif text-2xl font-bold text-[#e3d9b4] tabular-nums">{i + 1}</span>
+                  </div>
+                  <div className="font-serif font-bold text-base text-[#111116] mt-3">{c.title}</div>
+                  <p className="text-xs text-[#62626e] mt-1 leading-relaxed">{c.text}</p>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
+      {!loaded && <Loader text="Loading campus events…" />}
+
       {/* Happening now */}
-      {featured && (
+      {loaded && featured && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 my-6">
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#111116] mb-4">
-            <span className="relative inline-block px-1 -mx-1">
-              <span aria-hidden className="absolute inset-x-0 bottom-0 h-2.5 sm:h-3 bg-[#fed65b]/80 rounded-sm" />
-              <span className="relative">Happening now</span>
+          <h2 className="mb-5">
+            <span className="hl-title font-serif text-xl sm:text-2xl font-bold">
+              <Sparkles className="w-5 h-5" /> Happening now
             </span>
           </h2>
 
+          <div className="glow-card">
           <div
             onClick={openFeatured}
-            className="group cursor-pointer bg-white border border-[#e8e5dc] rounded-3xl overflow-hidden shadow-card-elevated hover:shadow-card-3d transition-all grid grid-cols-1 lg:grid-cols-5"
+            className="group cursor-pointer bg-white rounded-[calc(1.5rem-2px)] overflow-hidden transition-all grid grid-cols-1 lg:grid-cols-5"
           >
             {/* Banner */}
             <div className={`lg:col-span-2 relative min-h-[220px] sm:min-h-[280px] ${featured.bannerImage ? '' : `bg-gradient-to-br ${featured.gradient}`} text-white overflow-hidden`}>
@@ -168,11 +170,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
             </div>
           </div>
+          </div>
         </section>
       )}
 
       {/* Upcoming events */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+      {loaded && <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-12">
         <div className="flex items-end justify-between mb-6">
           <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#111116]">Upcoming events</h2>
           <button
@@ -187,7 +190,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {upcoming.map((evt) => {
             const isSaved = wishlistIds.includes(evt.id);
-            const spotsLeft = typeof evt.capacity === 'number' ? Math.max(evt.capacity - evt.attendees, 0) : null;
             return (
               <article
                 key={evt.id}
@@ -226,16 +228,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </div>
                 </div>
 
-                <div className="px-4 py-3 border-t border-[#f4f3ef] flex items-center justify-between text-xs">
-                  <span className="text-[#62626e]">{spotsLeft !== null ? `${spotsLeft} spots left` : `${evt.attendees} going`}</span>
-                  <span className="font-semibold text-[#7b5800]">Details →</span>
+                <div className="px-4 py-3 border-t border-[#f4f3ef] flex items-center gap-1.5 text-xs text-[#62626e]">
+                  <Users className="w-3.5 h-3.5 text-[#b8860b]" />
+                  <span className="font-semibold text-[#111116] tabular-nums">{evt.attendees}</span> attending
                 </div>
               </article>
             );
           })}
         </div>
         {upcoming.length === 0 && <p className="text-sm text-[#62626e] py-8 text-center">No upcoming events yet.</p>}
-      </section>
+      </section>}
     </main>
   );
 };

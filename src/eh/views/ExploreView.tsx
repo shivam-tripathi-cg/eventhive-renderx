@@ -5,6 +5,7 @@ import {
   Camera, Film, Trophy, Code, Award, Heart, Ticket
 } from 'lucide-react';
 import { CAMPUS_EVENTS, CONCLUDED_EVENTS, EventItem } from '../data/eventsData';
+import { Loader } from '../components/Loader';
 import { DatabaseService } from '../data/dbStore';
 
 interface ExploreViewProps {
@@ -26,10 +27,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const PAGE_SIZE = 6; // two rows of three cards
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [loaded, setLoaded] = useState<boolean>(() => DatabaseService.hasLoadedEvents());
 
   useEffect(() => {
     const handleDbUpdate = () => {
       setEventsList(DatabaseService.getEvents());
+      setLoaded(DatabaseService.hasLoadedEvents());
     };
     window.addEventListener('eventhive_db_updated', handleDbUpdate);
     return () => window.removeEventListener('eventhive_db_updated', handleDbUpdate);
@@ -57,6 +62,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   };
 
   // Filter events from persistent database store
+  useEffect(() => { setVisibleCount(PAGE_SIZE); }, [searchQuery, activeCategory]);
+
   const filteredEvents = eventsList.filter((evt) => {
     const matchCategory = activeCategory === 'all' || evt.category === activeCategory;
     const matchQuery = 
@@ -84,6 +91,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#111116]">
               Explore <span className="font-serif italic font-normal text-[#b8860b]">events</span>
             </h1>
+            <p className="mt-2 text-sm sm:text-base text-[#62626e] max-w-xl leading-relaxed">
+              Fests, workshops, sports and more at Swaminarayan University. Pick an event to see the details and book your free pass.
+            </p>
           </div>
 
           {/* Quick Search Bar with Hotkey */}
@@ -140,9 +150,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredEvents.map((evt) => {
+          {filteredEvents.slice(0, visibleCount).map((evt) => {
             const isSaved = wishlistIds.includes(evt.id);
-            const spotsLeft = typeof evt.capacity === 'number' ? Math.max(evt.capacity - evt.attendees, 0) : null;
             return (
               <article
                 key={evt.id}
@@ -184,19 +193,28 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   </div>
                 </div>
 
-                <div className="px-5 py-3 border-t border-[#f4f3ef] flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-1.5 text-[#62626e]">
-                    <Users className="w-3.5 h-3.5" />
-                    {spotsLeft !== null ? `${spotsLeft} spots left` : `${evt.attendees} going`}
-                  </span>
-                  <span className="font-semibold text-[#7b5800]">Details →</span>
+                <div className="px-5 py-3 border-t border-[#f4f3ef] flex items-center gap-1.5 text-xs text-[#62626e]">
+                  <Users className="w-3.5 h-3.5 text-[#b8860b]" />
+                  <span className="font-semibold text-[#111116] tabular-nums">{evt.attendees}</span> attending
                 </div>
               </article>
             );
           })}
         </div>
-        {filteredEvents.length === 0 && (
+        {!loaded && <Loader text="Loading events…" />}
+        {loaded && filteredEvents.length === 0 && (
           <p className="text-sm text-[#62626e] py-12 text-center">No events match your search.</p>
+        )}
+        {filteredEvents.length > visibleCount && (
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+              className="px-6 py-2.5 rounded-full border border-[#d4af37] text-sm font-bold text-[#7b5800] hover:bg-[#fbf3d6] transition-colors"
+            >
+              View more
+            </button>
+          </div>
         )}
       </section>
 

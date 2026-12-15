@@ -6,6 +6,7 @@ import {
   RefreshCw, Check, Star, Filter,
   Layers, Clock, MapPin, ExternalLink, LayoutDashboard, UserRound
 } from 'lucide-react';
+import { Loader } from '../components/Loader';
 import { supabase } from '@/integrations/supabase/client';
 import { DetailedEventItem, AttendeeRecord, EventFeedbackRecord, DatabaseService } from '../data/dbStore';
 import { AVAILABLE_COURSES, UserProfile } from '../data/eventsData';
@@ -84,16 +85,22 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   // Registered users count for the overview (read-only call to the existing admin function)
   const [usersCount, setUsersCount] = useState<number | null>(null);
   const [usersError, setUsersError] = useState<string | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const { data, error } = await supabase.rpc('admin_list_users');
-      if (cancelled) return;
-      if (error) { setUsersError(error.message); setUsersCount(null); }
-      else { setUsersError(null); setUsersCount((data as unknown[] | null)?.length ?? 0); }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+  const [syncing, setSyncing] = useState(true);
+  const loadUsersCount = async () => {
+    const { data, error } = await supabase.rpc('admin_list_users');
+    if (error) { setUsersError(error.message); setUsersCount(null); }
+    else { setUsersError(null); setUsersCount((data as unknown[] | null)?.length ?? 0); }
+  };
+  const refreshAll = async () => {
+    setSyncing(true);
+    await Promise.allSettled([
+      DatabaseService.refreshEvents(),
+      DatabaseService.refreshAttendees(),
+      DatabaseService.refreshFeedback(),
+      loadUsersCount(),
+    ]);
+    setSyncing(false);
+  };
 
   // Scanner Tool State
   const [scanQuery, setScanQuery] = useState('');
@@ -109,9 +116,9 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   useEffect(() => {
     loadData();
     if (userProfile.role === 'admin') {
-      void DatabaseService.refreshEvents();
-      void DatabaseService.refreshAttendees();
-      void DatabaseService.refreshFeedback();
+      void refreshAll();
+    } else {
+      setSyncing(false);
     }
 
     const handleDataUpdate = () => loadData();
@@ -390,6 +397,15 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
               <span>Free pass</span>
             </button>
             <button
+              onClick={() => void refreshAll()}
+              disabled={syncing}
+              className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-neutral-300 hover:text-white transition-colors disabled:opacity-60"
+              title="Refresh data"
+              aria-label="Refresh data"
+            >
+              <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
+            </button>
+            <button
               onClick={handleLock}
               className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-neutral-300 hover:text-white transition-colors"
               title="Lock admin"
@@ -436,7 +452,11 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-8">
 
         {/* ===================== OVERVIEW ===================== */}
-        {activeTab === 'overview' && (() => {
+        {syncing && activeTab !== 'users' && (
+          <Loader compact text={activeTab === 'overview' ? 'Loading dashboard…' : activeTab === 'events' ? 'Loading events…' : activeTab === 'attendees' ? 'Loading attendees…' : 'Loading feedback…'} />
+        )}
+
+        {!syncing && activeTab === 'overview' && (() => {
           const checkedIn = attendees.filter((a) => a.isCheckedIn).length;
           const avgRating = feedbackList.length
             ? (feedbackList.reduce((sum, f) => sum + f.rating, 0) / feedbackList.length).toFixed(1)
@@ -753,7 +773,6 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                         {/* Gate / Seat */}
                         <td className="py-3.5 px-4">
                           <div className="font-medium text-[#111116]">{att.gateInfo}</div>
-                          <div className="text-[10px] text-[#888894]">{att.seatZone}</div>
                         </td>
 
                         {/* Status */}

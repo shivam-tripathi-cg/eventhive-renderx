@@ -64,7 +64,7 @@ export const MyPassesView: React.FC<MyPassesViewProps> = ({
       turnstileInfo: 'Turnstile A02',
       status: 'past',
       badge: 'Concluded & Checked-In',
-      passType: 'General Student Pass',
+      passType: 'Normal Pass',
       qrCodeSeed: 'SU-FRESH-11029',
       barcode: '||| | | |||| || ||| || ||||',
       studentName: userProfile.name,
@@ -202,14 +202,6 @@ export const MyPassesView: React.FC<MyPassesViewProps> = ({
 
           <div className="flex items-center gap-2">
             <button
-              onClick={handlePrint}
-              className="px-3.5 py-2 rounded-xl border border-[#e8e5dc] bg-white text-xs font-semibold text-[#111116] hover:border-[#b8860b] flex items-center gap-1.5 transition-colors shadow-sm"
-            >
-              <Printer className="w-3.5 h-3.5 text-[#b8860b]" />
-              Bulk Print Passes
-            </button>
-
-            <button
               onClick={onRefreshPasses}
               aria-label="Refresh credentials"
               className="p-2 rounded-xl border border-[#e8e5dc] bg-white text-[#62626e] hover:border-[#b8860b] hover:text-[#b8860b] transition-colors shadow-sm"
@@ -301,9 +293,6 @@ export const MyPassesView: React.FC<MyPassesViewProps> = ({
                     <div className="text-[10px] uppercase font-bold text-[#888894]">Enrollment / GR</div>
                     <div className="font-mono font-bold text-xs text-[#b8860b] bg-amber-50 px-2 py-1 rounded-md border border-[#d4af37]/30">
                       {userProfile.rollNumber}
-                    </div>
-                    <div className="text-[10px] text-[#62626e] font-mono">
-                      {pass.seatZone || 'General Zone'}
                     </div>
                   </div>
                 </div>

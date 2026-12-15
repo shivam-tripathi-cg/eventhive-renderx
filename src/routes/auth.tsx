@@ -56,8 +56,8 @@ function AuthPage() {
   const [password, setPassword] = useState('');
 
   // sign up
-  const [su, setSu] = useState({ name: '', email: '', phone: '+91 ', password: '', confirm: '', accountType: 'student', roll: '', course: AVAILABLE_COURSES[2], department: '' });
-  const [errs, setErrs] = useState<Partial<Record<'name' | 'email' | 'phone' | 'password' | 'confirm' | 'roll', string>>>({});
+  const [su, setSu] = useState({ name: '', email: '', phone: '+91 ', password: '', confirm: '', accountType: 'student', age: '', gender: '', roll: '', course: AVAILABLE_COURSES[2], department: '' });
+  const [errs, setErrs] = useState<Partial<Record<'name' | 'email' | 'phone' | 'password' | 'confirm' | 'roll' | 'age' | 'gender', string>>>({});
 
   const doSignIn = async (admin: boolean) => {
     if (busy) return;
@@ -99,13 +99,16 @@ function AuthPage() {
 
   const doSignUp = async () => {
     if (busy) return;
-    const e: Partial<Record<'name' | 'email' | 'phone' | 'password' | 'confirm' | 'roll', string>> = {};
+    const e: Partial<Record<'name' | 'email' | 'phone' | 'password' | 'confirm' | 'roll' | 'age' | 'gender', string>> = {};
     if (su.name.trim().length < 2) e.name = 'Enter your full name.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(su.email)) e.email = 'Enter a valid email address.';
     const digits = su.phone.replace(/\D/g, '');
     if (digits.length < 10 || digits.length > 15) e.phone = 'Enter a valid mobile number with country code.';
     if (!strongPw(su.password)) e.password = 'Use 8+ characters with upper, lower case and a number.';
     if (su.password !== su.confirm) e.confirm = 'Passwords do not match.';
+    const ageNum = Number(su.age);
+    if (!Number.isInteger(ageNum) || ageNum < 10 || ageNum > 100) e.age = 'Enter your age (10–100).';
+    if (!su.gender) e.gender = 'Select your gender.';
     if (su.accountType === 'student' && !su.roll.trim()) e.roll = 'Student ID / GR number is required.';
     setErrs(e);
     if (Object.keys(e).length) return;
@@ -117,7 +120,7 @@ function AuthPage() {
         password: su.password,
         options: {
           emailRedirectTo: `${window.location.origin}/verify`,
-          data: { full_name: su.name.trim(), phone: normalizedPhone, account_type: su.accountType, roll_number: su.roll.trim(), course: su.course, department: su.department.trim() },
+          data: { full_name: su.name.trim(), phone: normalizedPhone, account_type: su.accountType, age: Number(su.age), gender: su.gender, roll_number: su.roll.trim(), course: su.course, department: su.department.trim() },
         },
       });
       if (error) return setMsg({ kind: 'error', text: 'We could not create an account with those details. Please check the information or sign in if you already have an account.' });
@@ -246,6 +249,20 @@ function AuthPage() {
               <Field icon={Phone} label="Mobile Number (with country code)" error={errs.phone}>
                 <input value={su.phone} onChange={(e) => setSu({ ...su, phone: e.target.value })} className={inputCls} autoComplete="tel" />
               </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field icon={User} label="Age" error={errs.age}>
+                  <input type="number" inputMode="numeric" min={10} max={100} value={su.age} onChange={(e) => setSu({ ...su, age: e.target.value })} className={inputCls} />
+                </Field>
+                <Field icon={User} label="Gender" error={errs.gender}>
+                  <select value={su.gender} onChange={(e) => setSu({ ...su, gender: e.target.value })} className={inputCls}>
+                    <option value="">Select</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                    <option>Prefer not to say</option>
+                  </select>
+                </Field>
+              </div>
               {su.accountType !== 'guest' && (
                 <>
                   <Field icon={Hash} label={su.accountType === 'student' ? 'Student ID / GR Number' : 'Staff ID (optional)'} error={errs.roll}>

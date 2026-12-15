@@ -5,6 +5,7 @@ import { useApp } from './AppContext';
 import { Navbar, type NavNotification } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PassClaimModal } from './components/PassClaimModal';
+import { Loader } from './components/Loader';
 import { EventDetailsModal } from './components/EventDetailsModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -82,7 +83,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 /** Client-side gate for signed-in pages. Server data is separately protected by RLS. */
 export function RequireAuth({ children, admin, verified }: { children: React.ReactNode; admin?: boolean; verified?: boolean }) {
   const app = useApp();
-  if (!app.ready) return <div className="min-h-[60vh] flex items-center justify-center text-xs text-[#62626e]">Loading…</div>;
+  if (!app.ready) return <Loader text="Getting things ready…" />;
   if (!app.userId) {
     return (
       <Gate icon={Lock} title="Sign in required" text="Please sign in to your EventHive account to continue.">

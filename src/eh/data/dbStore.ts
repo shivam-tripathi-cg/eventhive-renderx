@@ -3,6 +3,7 @@
  * Persistent storage for Events, Users, Booked Passes, Attendees Directory, Activity Logs, and Feedback
  */
 
+import { tierLabel } from './passTiers';
 import { EventItem, CAMPUS_EVENTS } from './eventsData';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -264,11 +265,11 @@ export class DatabaseService {
       studentEmail: b.holder_email || '',
       studentPhone: b.holder_phone || '',
       studentAvatar: '',
-      passType: b.pass?.passType || 'General Admission',
+      passType: tierLabel(b.pass?.seatZone),
       bookingDate: new Date(b.created_at).toISOString().replace('T', ' ').slice(0, 16),
       isCheckedIn: b.is_checked_in,
       checkedInAt: b.checked_in_at ? new Date(b.checked_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : undefined,
-      seatZone: b.pass?.seatZone || 'General Zone',
+      seatZone: b.pass?.seatZone || '',
       gateInfo: b.pass?.gateInfo || '',
       pricePaid: 0,
       paymentMethod: 'Free Pass',

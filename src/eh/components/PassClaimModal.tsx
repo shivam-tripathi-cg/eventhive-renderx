@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PASS_TIERS } from '../data/passTiers';
 import { X, CheckCircle2, Ticket, QrCode, ShieldCheck, Sparkles, User, Hash } from 'lucide-react';
 import { EventItem, PassItem, UserProfile } from '../data/eventsData';
 import { downloadThanganatPass } from '../utils/passGenerator';
@@ -26,7 +27,7 @@ export const PassClaimModal: React.FC<PassClaimModalProps> = ({
 }) => {
   const [studentName, setStudentName] = useState(userProfile?.name || '');
   const [rollNumber, setRollNumber] = useState(userProfile?.rollNumber || '');
-  const [tier, setTier] = useState('Student VIP Entry');
+  const [tier, setTier] = useState<string>('Normal Pass');
   const [includeGuest, setIncludeGuest] = useState(false);
   const [guestName, setGuestName] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
@@ -132,31 +133,38 @@ export const PassClaimModal: React.FC<PassClaimModalProps> = ({
               </div>
             </div>
 
-            {/* Pass Tier Selection */}
+            {/* Pass level */}
             <div>
-              <label className="block text-xs font-semibold text-[#111116] mb-1.5">
-                Entry Pass Clearance Tier
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'Student Standard', label: 'Standard', desc: 'Free Entry' },
-                  { id: 'Student VIP Entry', label: 'VIP Pass', desc: 'Ground Access' },
-                  { id: 'Delegate Pass', label: 'Delegate', desc: 'Full Access' },
-                ].map((tierItem) => (
-                  <button
-                    key={tierItem.id}
-                    type="button"
-                    onClick={() => setTier(tierItem.id)}
-                    className={`p-2.5 rounded-lg border text-left transition-all ${
-                      tier === tierItem.id
-                        ? 'border-[#b8860b] bg-[#fbf8ee] text-[#111116]'
-                        : 'border-[#e8e5dc] bg-white text-[#62626e] hover:border-[#d4af37]'
-                    }`}
-                  >
-                    <div className="font-semibold text-xs text-[#111116]">{tierItem.label}</div>
-                    <div className="text-[10px] text-[#b8860b] font-medium">{tierItem.desc}</div>
-                  </button>
-                ))}
+              <label className="block text-xs font-semibold text-[#111116] mb-1.5">Choose your pass</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {PASS_TIERS.map((t) => {
+                  const selected = tier === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setTier(t.id)}
+                      aria-pressed={selected}
+                      className={`p-3.5 rounded-xl border-2 text-left transition-all ${
+                        selected ? 'border-[#b8860b] bg-[#fbf8ee] shadow-md' : 'border-[#e8e5dc] bg-white hover:border-[#d4af37]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-serif font-bold text-base text-[#111116]">{t.label}</span>
+                        <span className={`w-4 h-4 rounded-full border-2 ${selected ? 'border-[#b8860b] bg-[#b8860b]' : 'border-[#c9c6bb]'}`} />
+                      </div>
+                      <div className="text-[11px] font-semibold text-[#7b5800] mb-2">{t.tagline}</div>
+                      <ul className="space-y-1">
+                        {t.benefits.map((b) => (
+                          <li key={b} className="flex items-start gap-1.5 text-xs text-[#2d2d34]">
+                            <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 text-[#15803d] shrink-0" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

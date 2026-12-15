@@ -96,8 +96,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     const updated: UserProfile = {
       ...userProfile,
       name,
-      age: Number(age) || 20,
-      gender,
+      age: userProfile.age,
+      gender: userProfile.gender,
       course,
       rollNumber,
       contactNumber,
@@ -332,6 +332,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                     value={contactNumber}
                     onChange={(e) => setContactNumber(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-[#e8e5dc] rounded-xl outline-none focus:border-[#b8860b]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#111116] mb-1">Age</label>
+                  <input
+                    type="text"
+                    value={userProfile.age ? String(userProfile.age) : '—'}
+                    readOnly
+                    disabled
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-[#e8e5dc] rounded-xl bg-[#f4f3ef] text-[#62626e] cursor-not-allowed"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#111116] mb-1">Gender</label>
+                  <input
+                    type="text"
+                    value={userProfile.gender || '—'}
+                    readOnly
+                    disabled
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-[#e8e5dc] rounded-xl bg-[#f4f3ef] text-[#62626e] cursor-not-allowed"
                   />
                 </div>
               </div>

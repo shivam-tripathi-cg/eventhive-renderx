@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Loader } from './Loader';
 import { Search, X, Save, Heart, Ticket, Clock, ShieldCheck, RefreshCw, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { DatabaseService } from '../data/dbStore';
@@ -47,7 +48,7 @@ export function AdminUsersTab({ notify }: { notify: (m: string) => void }) {
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#62626e]" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, phone, ID…" className="pl-9 pr-3 py-2 rounded-xl border border-[#e8e5dc] text-xs w-64" />
             </div>
-            <button onClick={load} className="p-2 rounded-xl border border-[#e8e5dc] hover:bg-amber-50" aria-label="Refresh"><RefreshCw className="w-4 h-4" /></button>
+            <button onClick={load} className="p-2 rounded-xl border border-[#e8e5dc] hover:bg-amber-50" aria-label="Refresh"><RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /></button>
           </div>
         </div>
         {loadError && (
@@ -56,7 +57,7 @@ export function AdminUsersTab({ notify }: { notify: (m: string) => void }) {
             <button onClick={load} className="font-semibold underline">Retry</button>
           </div>
         )}
-        {loading ? <p className="text-xs text-[#62626e] py-8 text-center">Loading users…</p> : (
+        {loading ? <Loader compact text="Loading users…" /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead className="text-left text-[#62626e] uppercase tracking-wider text-[10px]">

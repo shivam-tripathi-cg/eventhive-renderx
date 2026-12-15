@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { hasAdminRole } from '@/lib/admin-access';
+import { tierLabel } from './data/passTiers';
 import { DatabaseService } from './data/dbStore';
 import type { EventItem, PassItem, UserProfile } from './data/eventsData';
 
@@ -75,6 +76,7 @@ export const passFromRow = (b: any): PassItem => {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   return {
     ...(b.pass || {}),
+    passType: tierLabel(b.pass?.seatZone),
     id: b.id,
     passId: b.pass_id,
     status: b.is_checked_in ? 'past' : 'active',
@@ -136,6 +138,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       supabase.from('bookings').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       supabase.from('wishlist').select('event_id').eq('user_id', user.id),
     ]);
+    // Age and gender are asked at signup. The signup trigger doesn't store them, so copy them
+    // from the account's signup details into the profile the first time they are missing.
+    const meta = (user.user_metadata || {}) as Record<string, unknown>;
+    const metaAge = Number(meta['age']) || null;
+    const metaGender = typeof meta['gender'] === 'string' ? (meta['gender'] as string) : null;
+    if (prof && ((!prof.age && metaAge) || (!prof.gender && metaGender))) {
+      const patch: { age?: number; gender?: string } = {};
+      if (!prof.age && metaAge) { patch.age = metaAge; prof.age = metaAge; }
+      if (!prof.gender && metaGender) { patch.gender = metaGender; prof.gender = metaGender; }
+      void supabase.from('profiles').update(patch).eq('id', user.id);
+    }
     const admin = hasAdminRole(roles);
     setIsAdmin(admin);
     setVerification({ emailConfirmed: !!user.email_confirmed_at, phoneVerified: !!prof?.phone_verified });

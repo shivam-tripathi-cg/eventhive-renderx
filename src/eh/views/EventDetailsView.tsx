@@ -28,7 +28,7 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
 }) => {
   const mockEvent: EventItem = {
     id: 'thanganat-5',
-    title: 'Thanganat 5.0 — Live Garba Celebration',
+    title: 'Thanganat 5.0 — Kirtidan Gadhvi',
     category: 'cultural',
     categoryLabel: 'Cultural & Arts',
     dateStr: 'Wed, Oct 4 • 7:00 PM - 12:00 AM',
@@ -178,10 +178,10 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
         <div className="flex flex-wrap items-center gap-3 pb-8 border-b border-[#e8e5dc]">
           <button
             onClick={() => onOpenClaimModal(activeEvent)}
-            className="bg-gold-gradient text-white px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wider shadow-gold-glow hover:opacity-95 transition-all flex items-center gap-2"
+            className="bg-gold-gradient text-white px-6 py-3 rounded-xl text-sm font-bold shadow-gold-glow hover:opacity-95 transition-all flex items-center gap-2"
           >
             <Ticket className="w-4 h-4" />
-            Get Entry Pass / RSVP Now
+            Get pass now
           </button>
 
           <button
@@ -197,7 +197,7 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
       </div>
 
       {/* 2. Sticky Subnav Bar */}
-      <div className="sticky top-20 z-30 bg-white/95 backdrop-blur-md border-b border-[#e8e5dc] py-2.5 px-4 sm:px-6 lg:px-8 shadow-sm">
+      <div className="sticky top-14 sm:top-16 z-30 bg-white/95 backdrop-blur-md border-b border-[#e8e5dc] py-2.5 px-4 sm:px-6 lg:px-8 shadow-sm">
         <div className="max-w-[1440px] mx-auto flex items-center gap-2 sm:gap-3 overflow-x-auto scrollbar-none text-xs font-semibold">
           {[
             { id: 'about', label: 'About & Guidelines' },
@@ -588,7 +588,7 @@ export const EventDetailsView: React.FC<EventDetailsViewProps> = ({
         </div>
 
         {/* Right Column: Sticky Pass Widget & Venue Locator (32%) */}
-        <div className="lg:col-span-4 sticky top-36 space-y-6">
+        <div className="lg:col-span-4 sticky top-32 sm:top-36 space-y-6">
           
           {/* Main Fast Track Pass Box */}
           <div className="bg-white border border-[#e8e5dc] rounded-2xl p-6 space-y-5 shadow-card-elevated">

@@ -105,7 +105,7 @@ export const INITIAL_USER_PROFILE: UserProfile = {
 export const CAMPUS_EVENTS: EventItem[] = [
   {
     id: 'thanganat-5',
-    title: 'Thanganat 5.0 — Live Garba Celebration',
+    title: 'Thanganat 5.0 — Kirtidan Gadhvi',
     category: 'cultural',
     categoryLabel: 'Cultural & Arts',
     dateStr: 'Wed, Oct 4 • 7:00 PM - 12:00 AM',
@@ -293,7 +293,7 @@ export const INITIAL_PASSES: PassItem[] = [
   {
     id: 'pass-1',
     passId: 'SU-THANG-88421',
-    eventTitle: 'Thanganat 5.0 — Live Garba Celebration',
+    eventTitle: 'Thanganat 5.0 — Kirtidan Gadhvi',
     eventSubtitle: 'Grand Campus Ras-Garba Mega Gala',
     category: 'Cultural Mega Gala',
     dateStr: 'Wed, Oct 4, 2025 • 7:00 PM - 12:00 AM',

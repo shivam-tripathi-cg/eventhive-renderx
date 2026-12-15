@@ -7,6 +7,7 @@ import {
   Layers, Clock, MapPin, ExternalLink, LayoutDashboard, UserRound
 } from 'lucide-react';
 import { Loader } from '../components/Loader';
+import { AttendeeEventList, AttendeeInsights, type AdminUserLite } from '../components/AdminAttendeesPanels';
 import { supabase } from '@/integrations/supabase/client';
 import { DetailedEventItem, AttendeeRecord, EventFeedbackRecord, DatabaseService } from '../data/dbStore';
 import { AVAILABLE_COURSES, UserProfile } from '../data/eventsData';
@@ -85,11 +86,12 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
   // Registered users count for the overview (read-only call to the existing admin function)
   const [usersCount, setUsersCount] = useState<number | null>(null);
   const [usersError, setUsersError] = useState<string | null>(null);
+  const [usersData, setUsersData] = useState<AdminUserLite[]>([]);
   const [syncing, setSyncing] = useState(true);
   const loadUsersCount = async () => {
     const { data, error } = await supabase.rpc('admin_list_users');
-    if (error) { setUsersError(error.message); setUsersCount(null); }
-    else { setUsersError(null); setUsersCount((data as unknown[] | null)?.length ?? 0); }
+    if (error) { setUsersError(error.message); setUsersCount(null); setUsersData([]); }
+    else { setUsersError(null); const rows = (data as AdminUserLite[] | null) ?? []; setUsersCount(rows.length); setUsersData(rows); }
   };
   const refreshAll = async () => {
     setSyncing(true);
@@ -687,41 +689,46 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
         {/* ===================== TAB 2: ATTENDEES DIRECTORY ===================== */}
         {activeTab === 'attendees' && (
           <div className="space-y-6">
-            {/* Filter toolbar */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 bg-white border border-[#e8e5dc] rounded-2xl shadow-sm">
-              <div className="flex items-center gap-2 flex-1 max-w-md">
-                <Search className="w-4 h-4 text-[#888894]" />
-                <input
-                  type="text"
-                  placeholder="Search attendee by student name, roll number, or Pass ID..."
-                  value={attendeeSearch}
-                  onChange={(e) => setAttendeeSearch(e.target.value)}
-                  className="w-full text-xs sm:text-sm bg-transparent outline-none"
-                />
-              </div>
-
-              <div className="flex items-center gap-3">
-                <select
-                  value={selectedEventFilter}
-                  onChange={(e) => setSelectedEventFilter(e.target.value)}
-                  className="text-xs bg-[#fbfbf9] border border-[#e8e5dc] rounded-xl px-3 py-2 outline-none font-medium"
-                >
-                  <option value="all">All Events ({attendees.length})</option>
-                  {events.map((e) => (
-                    <option key={e.id} value={e.id}>{e.title}</option>
-                  ))}
-                </select>
-
+            {selectedEventFilter !== 'all' && (
+              <div className="flex items-center justify-between gap-3">
                 <button
-                  onClick={() => handleOpenIssuePass()}
-                  className="bg-gold-gradient text-white px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shadow-sm hover:opacity-95"
+                  onClick={() => { setSelectedEventFilter('all'); setAttendeeSearch(''); }}
+                  className="text-sm font-semibold text-[#7b5800] hover:underline"
                 >
-                  + Issue Free Pass
+                  ← All events
                 </button>
+                <h2 className="font-serif text-xl font-bold text-[#111116] truncate">
+                  {events.find((e) => e.id === selectedEventFilter)?.title}
+                </h2>
               </div>
+            )}
+
+            {selectedEventFilter !== 'all' && (
+              <AttendeeInsights
+                attendees={attendees.filter((a) => a.eventId === selectedEventFilter)}
+                users={usersData}
+                usersError={usersError}
+              />
+            )}
+
+            {/* Search */}
+            <div className="flex items-center gap-2 p-4 bg-white border border-[#e8e5dc] rounded-2xl shadow-sm">
+              <Search className="w-4 h-4 text-[#888894]" />
+              <input
+                type="text"
+                placeholder="Search by name, roll number or pass ID"
+                value={attendeeSearch}
+                onChange={(e) => setAttendeeSearch(e.target.value)}
+                className="w-full text-sm bg-transparent outline-none"
+              />
             </div>
 
+            {selectedEventFilter === 'all' && !attendeeSearch && (
+              <AttendeeEventList events={events} attendees={attendees} onPick={setSelectedEventFilter} />
+            )}
+
             {/* Attendees Table / Card List */}
+            {(selectedEventFilter !== 'all' || attendeeSearch) && (
             <div className="bg-white border border-[#e8e5dc] rounded-3xl overflow-hidden shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
@@ -817,8 +824,11 @@ export const AdminPortalView: React.FC<AdminPortalViewProps> = ({
                 </table>
               </div>
             </div>
+            )}
           </div>
         )}
+
+        {activeTab === 'users' && <AdminUsersTab notify={(m) => { setToastMsg(m); setTimeout(() => setToastMsg(null), 3500); }} />}
 
         {/* ===================== TAB 3: STUDENT FEEDBACK ===================== */}
         {activeTab === 'feedback' && (

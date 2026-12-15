@@ -96,7 +96,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 nav-header backdrop-blur-xl border-b border-[#e8e5dc]/80 transition-all">
+    <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-[#e8e5dc]/80 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.04)] transition-all">
       <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
         
         {/* Zone 1: University Brand Mark */}
@@ -120,8 +120,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('home')}
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'home'
-                ? 'bg-gold-gradient text-white nav-active'
-                : 'nav-link'
+                ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
+                : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
             }`}
           >
             <Home className="w-3.5 h-3.5" />
@@ -132,8 +132,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('explore')}
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'explore'
-                ? 'bg-gold-gradient text-white nav-active'
-                : 'nav-link'
+                ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
+                : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
@@ -144,8 +144,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('details')}
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'details'
-                ? 'bg-gold-gradient text-white nav-active'
-                : 'nav-link'
+                ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
+                : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
             }`}
           >
             <Calendar className="w-3.5 h-3.5" />
@@ -156,8 +156,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('passes')}
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 relative ${
               activeView === 'passes'
-                ? 'bg-gold-gradient text-white nav-active'
-                : 'nav-link'
+                ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
+                : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
             }`}
           >
             <Ticket className="w-3.5 h-3.5" />
@@ -173,8 +173,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('wishlist')}
             className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'wishlist'
-                ? 'bg-gold-gradient text-white nav-active'
-                : 'nav-link'
+                ? 'bg-gold-gradient text-[#ffffff] shadow-gold-glow'
+                : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
             }`}
           >
             <Bookmark className="w-3.5 h-3.5" />
@@ -191,7 +191,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-full transition-all flex items-center gap-1.5 ${
               activeView === 'admin'
                 ? 'bg-gradient-to-r from-[#111116] to-[#2c2214] text-[#fed65b] shadow-sm border border-[#d4af37]/40'
-                : 'nav-link'
+                : 'text-[#2d2d34] hover:text-[#b8860b] hover:bg-[#f4f3ef]'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#b8860b]" />
@@ -207,7 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={onToggleTheme}
             aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#e8e5dc] flex items-center justify-center btn-3d"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#e8e5dc] flex items-center justify-center text-[#2d2d34] hover:border-[#b8860b] hover:text-[#b8860b] hover:bg-[#fbfbf9] transition-colors"
             title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
           >
             {theme === 'dark' ? (
@@ -226,7 +226,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => setNotificationToast((o) => !o)}
                   aria-label={visibleNotifications.length ? `Notifications, ${visibleNotifications.length} unread` : 'Notifications'}
                   aria-expanded={notificationToast}
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#e8e5dc] flex items-center justify-center btn-3d relative"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#e8e5dc] flex items-center justify-center text-[#2d2d34] hover:border-[#b8860b] hover:text-[#b8860b] transition-colors relative"
                   title="Notifications"
                 >
                   <Bell className="w-4 h-4" />
